@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlipse Studio</title>
+<meta name="description" content="Spotlipse is a creative studio in Tirana: design, production, branding. Instagram @spotlipse, spotlipse@gmail.com.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fff'/%3E%3Ctext x='15' y='47' fill='%23000' font-family='Arial' font-weight='900' font-size='47'%3Es%3C/text%3E%3Ccircle cx='48' cy='46' r='5' fill='%23000'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('sp-theme')==='light'){document.documentElement.dataset.mode='light';document.querySelector('meta[name=theme-color]').content='#ffffff'}}catch(e){}try{if(sessionStorage.getItem('sp-intro')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('boot')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and confident: a small studio introducing itself
+   IDEA the Spotlipse app and films: monochrome cards, a handwritten serif, the dot that becomes an eclipse
+   PICTURE the studio's own work playing large: the Myréa ad concept beside the vertical studio film; the Myréa posters on the Work page
+   COLOUR black by default (white on request, via a quick eclipse switch), milky white with black for accents, a starry black band to close
+   TYPE Inter Tight 600 tight-tracked + Inter, Instrument Serif italic for the hand-written last word
+   LAYOUT home: title, reel, three work teasers, three columns. Work and Founder are their own pages; the wordmark loader opens the site and runs between pages */
+:root{color-scheme:dark;--milk:#f1ede4;--bg:light-dark(#fff,#0b0b0c);--side:light-dark(#fafaf9,#151517);--card:light-dark(#fff,#18181b);--soft:light-dark(#f6f6f5,#1e1e22);--sel:light-dark(#ededeb,#27272c);--track:light-dark(#efefed,#26262b);--line:light-dark(#ebebe9,#27272b);--line2:light-dark(#d6d6d3,#3b3b42);--ink:light-dark(#121212,#f2f2f2);--ink2:light-dark(#6b6b6b,#a1a1a8);--ink3:light-dark(#8c8c8c,#7c7c84);--disp:"Inter Tight","Inter",system-ui,sans-serif;--hand:"Instrument Serif",Georgia,serif}
+:root[data-mode=light]{color-scheme:light}
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#0b0b0c;--side:#151517;--card:#18181b;--soft:#1e1e22;--sel:#27272c;--track:#26262b;--line:#27272b;--line2:#3b3b42;--ink:#f2f2f2;--ink2:#a1a1a8;--ink3:#7c7c84}
+:root[data-mode=light]{--bg:#fff;--side:#fafaf9;--card:#fff;--soft:#f6f6f5;--sel:#ededeb;--track:#efefed;--line:#ebebe9;--line2:#d6d6d3;--ink:#121212;--ink2:#6b6b6b;--ink3:#8c8c8c}
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+.hand{font-family:var(--hand);font-style:italic;font-weight:400;font-size:1.24em;letter-spacing:-.01em;line-height:.8}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.wm{display:block;height:auto}
+:root:not([data-mode=light]) .wm{filter:invert(1)}
+.black .wm{filter:invert(1)!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:500 15px/1 "Inter",system-ui,sans-serif;text-decoration:none;white-space:nowrap;border:1px solid transparent;cursor:pointer;transition:opacity .15s,background .15s}
+.btn:hover{opacity:.86}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.soft{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.btn.soft:hover{background:var(--sel);opacity:1}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.pill.live{background:var(--milk);border-color:var(--milk);color:#121212}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);max-width:calc(1240px + 10vw)}
+.top .wrap>a{display:flex;align-items:center;min-height:44px}
+.top .wm{width:128px}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--ink2);font-size:15px;padding:10px 12px;border-radius:8px}
+.top nav a:hover,.top nav a.cur{color:var(--ink);background:var(--soft)}
+.mode{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.mode:hover{background:var(--sel)}
+.mode svg{width:18px;height:18px;transition:transform .5s}
+.menu{display:none;position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;flex:none;padding:0}
+.menu i{position:absolute;left:14px;right:14px;height:1.75px;border-radius:2px;background:currentColor;transition:transform .25s ease,top .25s ease}
+.menu i:first-child{top:17.5px}.menu i:last-child{top:24.5px}
+.menu[aria-expanded=true] i{top:21px}.menu[aria-expanded=true] i:first-child{transform:rotate(45deg)}.menu[aria-expanded=true] i:last-child{transform:rotate(-45deg)}
+#sheet{position:fixed;left:0;right:0;bottom:0;top:var(--hh,69px);z-index:19;background:var(--bg);padding:8px max(5vw,16px) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px;overflow-y:auto;overscroll-behavior:contain;animation:sheetin .28s cubic-bezier(.2,.7,.2,1)}
+#sheet[hidden]{display:none}
+#sheet nav a{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--line);font:600 clamp(30px,9vw,42px)/1.1 var(--disp);letter-spacing:-.04em;text-decoration:none}
+#sheet nav a i{font:400 20px/1 "Inter",sans-serif;font-style:normal;color:var(--ink3)}
+#sheet nav a.cur{color:var(--ink2)}
+.sheet-foot{margin-top:auto;display:flex;flex-direction:column}
+.sheet-foot a{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--ink2);text-decoration:none;font-size:16px}
+.sheet-foot svg{width:18px;height:18px;flex:none}
+html.lock{overflow:hidden}
+@keyframes sheetin{from{opacity:0;transform:translateY(-8px)}}
+:root:not([data-mode=light]) .mode svg{transform:rotate(180deg)}
+/* hero */
+.hero{padding-top:clamp(36px,5vw,72px)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:clamp(28px,3.4vw,44px)}
+.hero h1{font-size:clamp(44px,6.4vw,82px);letter-spacing:-.045em}
+.hero-side p{color:var(--ink2);font-size:17px;max-width:44ch;margin-bottom:22px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.reel{display:grid;grid-template-columns:minmax(0,3.16fr) minmax(0,1fr);gap:14px}
+.clip{margin:0;position:relative;display:flex;flex-direction:column;gap:10px}
+.clip .frame{position:relative;border-radius:18px;overflow:hidden;background:var(--soft);border:1px solid var(--line);flex:1}
+.clip.wide .frame{aspect-ratio:16/9;flex:none}
+.clip video{width:100%;height:100%;object-fit:cover;background:#000}
+.clip.tall video{position:absolute;inset:0}
+.clip figcaption{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:14px;color:var(--ink2)}
+.clip figcaption b{color:var(--ink);font-weight:600}
+/* section heads */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(28px,3.5vw,48px)}
+.head h2{font-size:clamp(34px,4.4vw,54px)}
+.head p{color:var(--ink2);font-size:17px;max-width:46ch}
+/* home: work teasers */
+.head .btn{margin-top:20px}
+.teasers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tease{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink)}
+.tv{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.tv img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+@media(hover:hover){.tease:hover .tv img{transform:scale(1.03)}}
+.tt{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:baseline}
+.tt b{font:600 19px/1.2 var(--disp);letter-spacing:-.02em}
+.tt span{color:var(--ink2);font-size:15px;white-space:nowrap}
+.tt i,.jump i{font-style:normal;color:var(--ink3);transition:transform .2s}
+.tease:hover .tt i{transform:translateX(3px);color:var(--ink)}
+.mini{padding:30px 0 0 30px}
+.win{height:100%;background:var(--bg);border:1px solid var(--line2);border-right:0;border-bottom:0;border-radius:12px 0 0 0;padding:0 20px 20px;transition:transform .6s ease}
+@media(hover:hover){.tease:hover .win{transform:translate(-4px,-4px)}}
+.win .lights{padding:12px 0 26px}
+.win h4{font-size:clamp(19px,2.1vw,26px);letter-spacing:-.03em}
+.win p{color:var(--ink2);font-size:13px;margin-top:6px}
+.win s{display:block;height:6px;margin-top:18px;border-radius:9px;background:linear-gradient(var(--ink),var(--ink)) 0 0/var(--w) 100% no-repeat,var(--track)}
+.soonlink{text-underline-offset:3px;color:var(--ink)}
+/* work page */
+.wtop{padding-top:clamp(28px,3.5vw,48px);padding-bottom:clamp(28px,4vw,56px)}
+.wtop h1{font-size:clamp(44px,6.4vw,82px);letter-spacing:-.045em}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 14px;border-radius:99px;border:1px solid var(--line);background:var(--soft);text-decoration:none;font-size:15px;transition:background .15s}
+.jump a:hover{background:var(--sel)}
+.jump span,.num{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.jump a:hover i{transform:translateY(2px);color:var(--ink)}
+.proj{border-top:1px solid var(--line)}
+.num{display:block;margin-bottom:12px}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(24px,3vw,40px)}
+.proj h2{font-size:clamp(34px,4.4vw,54px)}
+.kind{color:var(--ink2);font-size:17px;margin-top:10px}
+.desc{color:var(--ink2);font-size:17px;max-width:52ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.posters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(24px,3vw,40px)}
+.tile{display:block;position:relative;padding:0;margin:0;aspect-ratio:4/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft);cursor:zoom-in;font:inherit;color:inherit}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;-webkit-user-drag:none;user-select:none}
+@media(hover:hover){.tile:hover img{transform:scale(1.035)}}
+.tile.menu{background:#f3eee3}
+.tile.menu img{object-fit:contain}
+.gcap{font-size:14px;color:var(--ink2);margin-top:12px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.ptxt .desc{margin-top:18px}
+.ptxt dl{margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .vis{position:relative;flex:1;background:var(--soft);overflow:hidden}
+.tirana .vis{aspect-ratio:4/5}
+/* coming soon */
+.soonb{background:var(--soft)}
+.soon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sc{margin:0;background:var(--card);border:1px solid var(--line2);border-radius:18px;overflow:hidden}
+.sv{aspect-ratio:4/3;display:grid;place-items:center;container-type:inline-size;border-bottom:1px solid var(--line);background:radial-gradient(color-mix(in srgb,var(--ink) 15%,transparent) 1px,transparent 1.6px) 0 0/14px 14px,var(--bg)}
+.sv .hand{font-size:clamp(24px,15cqi,46px);line-height:1;padding:.12em .3em;background:radial-gradient(closest-side,var(--bg) 55%,transparent)}
+.sc h3{font-size:18px;letter-spacing:-.02em;line-height:1.25;padding:16px 18px 18px}
+.cmp{touch-action:pan-y;cursor:ew-resize}
+.cmp img{pointer-events:none;-webkit-user-drag:none;user-select:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.cmp .night{clip-path:inset(0 0 0 var(--p,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:#121212;border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.cmp:has(input:focus-visible){outline:2px solid var(--milk);outline-offset:-2px}
+.cmp .lab{position:absolute;top:14px;font-size:13px;font-weight:500;padding:4px 10px;border-radius:99px;background:rgba(18,18,18,.62);color:#fff;pointer-events:none}
+.cmp .l{left:14px}.cmp .r{right:14px}
+/* mock app */
+.app .vis{padding:28px 0 0 28px;display:flex;flex-direction:column;container-type:inline-size}
+.mock{flex:1;min-height:420px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-right:0;border-bottom:0;border-radius:12px 0 0 0;display:grid;grid-template-columns:158px minmax(0,1fr);overflow:hidden;font-size:12.5px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.mside{background:var(--side);border-right:1px solid var(--line);padding:12px 8px}
+.lights{display:flex;gap:6px;padding:2px 6px 14px}
+.lights i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.lights i+i{background:#febc2e}.lights i+i+i{background:#28c840}
+.mside span{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink2);white-space:nowrap}
+.mside span::before{content:"";width:11px;height:11px;border:1.5px solid currentColor;border-radius:3px;flex:none;opacity:.8}
+.mside span.on{background:var(--sel);color:var(--ink);font-weight:500}
+.mside small{display:block;font-size:11px;color:var(--ink3);padding:12px 8px 4px}
+.mmain{padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mhead h4{font-size:21px;letter-spacing:-.03em}
+.mhead p{color:var(--ink2);margin-top:4px}
+.moon{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.moon svg{width:15px;height:15px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.mcard b{display:block;font-size:12.5px;margin-bottom:8px}
+.prow{display:grid;grid-template-columns:8px minmax(0,1fr) 34px;align-items:center;gap:4px 8px;margin-bottom:8px;white-space:nowrap}
+.prow i{width:7px;height:7px;border-radius:50%}
+.prow em{font-style:normal;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+.prow .pb{grid-column:2/4;height:5px;border-radius:9px;background:var(--track);overflow:hidden}
+.prow .pb s{display:block;height:100%;background:var(--ink);border-radius:9px}
+.urow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.urow:last-child{border:0}
+.urow em{font-style:normal;color:var(--ink3)}
+@container (max-width:600px){.app .mock{grid-template-columns:minmax(0,1fr)}.app .mside{display:none}}
+@container (max-width:380px){.app .mgrid{grid-template-columns:minmax(0,1fr)}}
+/* the eclipse: a circle of the new theme opening from the button */
+::view-transition-old(root),::view-transition-new(root){animation:none}
+:root[data-vt=page]::view-transition-new(root){animation:ecl-page .42s cubic-bezier(.5,0,.25,1)}
+::view-transition-old(mock){animation:none}
+::view-transition-new(mock){animation:ecl-mock .42s cubic-bezier(.5,0,.25,1)}
+@keyframes ecl-page{from{clip-path:circle(0 at var(--rx,100%) var(--ry,0))}to{clip-path:circle(150vmax at var(--rx,100%) var(--ry,0))}}
+@keyframes ecl-mock{from{clip-path:circle(0 at var(--ex,90%) var(--ey,10%))}to{clip-path:circle(160% at var(--ex,90%) var(--ey,10%))}}
+/* services */
+.svc{background:var(--soft);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 24px 18px}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--milk);color:#121212;border:1px solid light-dark(#e2ddd2,var(--milk));margin-bottom:18px}
+.ic svg{width:22px;height:22px}
+.col h3{font-size:26px;margin-bottom:8px}
+.col p{color:var(--ink2);margin-bottom:14px}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}
+/* founder page */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0 14px;color:var(--ink2);text-decoration:none;font-size:15px}
+.back:hover{color:var(--ink)}
+.founder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:stretch}
+.photo{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);min-height:min(820px,calc(100svh - 150px));position:relative;background:var(--soft)}
+.photo a{position:absolute;inset:0;display:block}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;transition:transform .6s ease}
+@media(hover:hover){.photo a:hover img{transform:scale(1.025)}}
+.photo .ig{position:absolute;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;background:rgba(18,18,18,.72);color:#fff;font-size:15px;font-weight:500;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.photo .ig svg{width:17px;height:17px}
+.ftxt{display:flex;flex-direction:column;justify-content:center;padding-block:8px}
+.ftxt h1{font-size:clamp(42px,5.6vw,72px);letter-spacing:-.045em;margin-bottom:24px}
+.ftxt .who{font:600 24px/1.2 var(--disp);letter-spacing:-.025em}
+.ftxt .role{color:var(--ink2);margin:4px 0 18px;font-size:17px}
+.ftxt .bio{font-size:17px;max-width:56ch;margin-bottom:28px}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:1px solid var(--line)}
+dt,dd{margin:0;padding:13px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--ink2);padding-right:32px}
+dd a{text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0;overflow-wrap:anywhere}
+.desc a{color:var(--ink);text-underline-offset:3px}
+.recent{margin-top:30px}
+.recent h2{font-size:20px;letter-spacing:-.02em;margin-bottom:10px}
+.recent a{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);text-decoration:none}
+.recent a:last-child{border-bottom:1px solid var(--line)}
+.recent b{font-weight:600}
+.recent span{color:var(--ink2);white-space:nowrap}
+.recent i{font-style:normal;color:var(--ink3);transition:transform .2s}
+.recent a:hover i{transform:translateX(3px);color:var(--ink)}
+.ftxt .ctas{margin-top:28px}
+/* black ending: the page fades into a night sky of pixel stars */
+.black{--from:var(--bg);--fbg:#000;--f1:#f2f2f2;--f2:#b4b4bb;--f3:#8c8c94;--fl:#1e1e22;--fl2:#3b3b42;--fcard:rgba(14,14,16,.72);--fcardl:#27272b;background:var(--fbg);color:var(--f1);position:relative;overflow:hidden;padding:0 max(5vw,16px) 28px}
+body:has(#home:not([hidden])) .black,body:has(#work-page:not([hidden])) .black{--from:var(--soft)}
+.fade{height:clamp(140px,16vw,240px);margin:0 calc(-1 * max(5vw,16px));background:linear-gradient(180deg,var(--from) 0%,color-mix(in srgb,var(--from) 81%,var(--fbg)) 19%,color-mix(in srgb,var(--from) 62%,var(--fbg)) 34%,color-mix(in srgb,var(--from) 45%,var(--fbg)) 47%,color-mix(in srgb,var(--from) 30%,var(--fbg)) 59%,color-mix(in srgb,var(--from) 17%,var(--fbg)) 71%,color-mix(in srgb,var(--from) 7%,var(--fbg)) 84%,var(--fbg) 100%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.black .wrap{position:relative}
+.call{position:relative;text-align:center;padding:clamp(72px,10vw,140px) 0 clamp(56px,8vw,112px)}
+.call .wm{width:min(300px,64vw);margin:0 auto 34px}
+.call h2{font-size:clamp(36px,5vw,62px);margin-bottom:16px}
+.call p{color:var(--f2);font-size:17px;max-width:44ch;margin:0 auto 28px}
+.call .ctas{justify-content:center}
+.btn.light{background:var(--f1);color:var(--fbg)}
+.btn.line{background:transparent;border-color:var(--fl2);color:var(--f1)}
+.btn.line:hover{background:var(--fl);opacity:1}
+.reach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px;margin:40px auto 0;text-align:left}
+.rc{border:1px solid var(--fcardl);border-radius:16px;padding:14px 18px 6px;background:var(--fcard)}
+.rc small{display:block;font-size:13px;color:var(--f3);margin-bottom:2px}
+.rc a{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--f1);text-decoration:none;font-size:15.5px;border-top:1px solid var(--fl);overflow-wrap:anywhere}
+.rc small+a{border-top:0}
+.rc a:hover{text-decoration:underline;text-underline-offset:3px}
+.rc svg{width:17px;height:17px;flex:none;color:var(--f3)}
+.foot{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px 16px;align-items:center;border-top:1px solid var(--fl);padding-top:22px;font-size:14px;color:var(--f3)}
+.foot .wm{width:110px;justify-self:start}
+.copy{justify-self:center;white-space:nowrap;cursor:default;padding:10px 4px;transition:color .2s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.copy.egg{color:var(--f1);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='Arial' font-weight='900' font-size='28' fill='white' stroke='black' stroke-width='2' paint-order='stroke'%3E%3F%3C/text%3E%3C/svg%3E") 16 16,help}
+.totop{justify-self:end}
+/* white mode: the ending turns to daylight, the stars go, and a half eclipse rises at the right edge */
+:root[data-mode=light] .black{--fbg:#fff;--f1:#121212;--f2:#5f5f64;--f3:#6b6b6b;--fl:#ebebe9;--fl2:#d6d6d3;--fcard:rgba(255,255,255,.88);--fcardl:#e4e4e1}
+:root[data-mode=light] .black .wm{filter:none!important}
+:root[data-mode=light] #stars{display:none}
+.ecl{--es:clamp(260px,36vw,560px);position:absolute;right:0;top:calc(clamp(140px,16vw,240px) + clamp(72px,10vw,140px) + 130px - var(--es) / 2);width:var(--es);aspect-ratio:1;transform:translateX(50%);pointer-events:none;display:none}
+:root[data-mode=light] .ecl{display:block}
+.ecl::before,.ecl::after{content:"";position:absolute;inset:-42%;border-radius:50%}
+.ecl::before{background:radial-gradient(circle closest-side,rgba(18,18,18,.24) 54%,rgba(18,18,18,.1) 62%,rgba(18,18,18,.04) 76%,rgba(18,18,18,.012) 90%,transparent 100%)}
+.ecl::after{background:conic-gradient(from 0deg,transparent 2.8deg,rgba(18,18,18,0.07) 4.0deg,rgba(18,18,18,0.07) 6.2deg,transparent 7.4deg,transparent 17.8deg,rgba(18,18,18,0.05) 19.0deg,rgba(18,18,18,0.05) 20.4deg,transparent 21.6deg,transparent 29.8deg,rgba(18,18,18,0.06) 31.0deg,rgba(18,18,18,0.06) 34.0deg,transparent 35.2deg,transparent 45.8deg,rgba(18,18,18,0.045) 47.0deg,rgba(18,18,18,0.045) 48.6deg,transparent 49.8deg,transparent 61.8deg,rgba(18,18,18,0.07) 63.0deg,rgba(18,18,18,0.07) 65.4deg,transparent 66.6deg,transparent 80.8deg,rgba(18,18,18,0.04) 82.0deg,rgba(18,18,18,0.04) 83.2deg,transparent 84.4deg,transparent 95.8deg,rgba(18,18,18,0.06) 97.0deg,rgba(18,18,18,0.06) 99.8deg,transparent 101.0deg,transparent 114.8deg,rgba(18,18,18,0.05) 116.0deg,rgba(18,18,18,0.05) 117.8deg,transparent 119.0deg,transparent 132.8deg,rgba(18,18,18,0.07) 134.0deg,rgba(18,18,18,0.07) 137.2deg,transparent 138.4deg,transparent 149.8deg,rgba(18,18,18,0.04) 151.0deg,rgba(18,18,18,0.04) 152.4deg,transparent 153.6deg,transparent 166.8deg,rgba(18,18,18,0.06) 168.0deg,rgba(18,18,18,0.06) 170.2deg,transparent 171.4deg,transparent 185.8deg,rgba(18,18,18,0.05) 187.0deg,rgba(18,18,18,0.05) 188.6deg,transparent 189.8deg,transparent 201.8deg,rgba(18,18,18,0.07) 203.0deg,rgba(18,18,18,0.07) 206.0deg,transparent 207.2deg,transparent 220.8deg,rgba(18,18,18,0.04) 222.0deg,rgba(18,18,18,0.04) 223.3deg,transparent 224.5deg,transparent 236.8deg,rgba(18,18,18,0.06) 238.0deg,rgba(18,18,18,0.06) 240.6deg,transparent 241.8deg,transparent 255.8deg,rgba(18,18,18,0.05) 257.0deg,rgba(18,18,18,0.05) 258.8deg,transparent 260.0deg,transparent 272.8deg,rgba(18,18,18,0.07) 274.0deg,rgba(18,18,18,0.07) 277.4deg,transparent 278.6deg,transparent 291.8deg,rgba(18,18,18,0.045) 293.0deg,rgba(18,18,18,0.045) 294.4deg,transparent 295.6deg,transparent 307.8deg,rgba(18,18,18,0.06) 309.0deg,rgba(18,18,18,0.06) 311.4deg,transparent 312.6deg,transparent 325.8deg,rgba(18,18,18,0.05) 327.0deg,rgba(18,18,18,0.05) 328.7deg,transparent 329.9deg,transparent 341.8deg,rgba(18,18,18,0.065) 343.0deg,rgba(18,18,18,0.065) 345.8deg,transparent 347.0deg);-webkit-mask:radial-gradient(circle closest-side,#000 52%,transparent 100%);mask:radial-gradient(circle closest-side,#000 52%,transparent 100%);animation:corona 180s linear infinite}
+.ecl i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 34%,#222226,#0b0b0c 64%);box-shadow:0 0 0 1.5px #fff,0 0 20px 5px rgba(255,255,255,.95),0 0 0 10px rgba(255,255,255,.3)}
+@keyframes corona{to{transform:rotate(1turn)}}
+@media(max-width:760px){.ecl{--es:170px;top:22px}}
+#blurfx{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;opacity:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);will-change:opacity}
+#blurfx.on{display:block}
+.totop svg{width:16px;height:16px}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+/* between pages: the wordmark fades in, a thin line fills, it fades out */
+#loader{position:fixed;inset:0;z-index:55;background:var(--bg);display:grid;place-items:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
+#loader.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease}
+.lw{width:min(300px,56vw);opacity:0;transform:scale(.96);transition:opacity .3s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+#loader.on .lw{opacity:1;transform:none}
+.lbar{display:block;width:38%;height:2px;margin:28px auto 0;border-radius:2px;background:var(--line2);overflow:hidden}
+.lbar s{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+#loader.go .lbar s{animation:fill .75s cubic-bezier(.3,.6,.3,1) forwards}
+#loader.held .lbar s{animation:none;transform:none}
+#loader.held .lw{opacity:1;transform:none}
+/* first visit: the loader is already up at first paint, the wordmark fades in and the line fills */
+.boot #loader{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;transition:none;animation:bye .4s 4s forwards}
+.boot .lw{animation:lwin .6s .05s cubic-bezier(.2,.7,.2,1) both}
+.boot .lbar s{animation:fill .9s .2s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes lwin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes fill{to{transform:scaleX(1)}}
+/* poster viewer */
+#lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(6,6,7,.95);color:#f2f2f2;overflow:hidden}
+#lb[open]{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;align-items:center;animation:lbin .22s ease-out}
+#lb::backdrop{background:transparent}
+#lb figure{margin:0;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 0 28px}
+#lb img{max-width:100%;max-height:calc(100dvh - 140px);width:auto;height:auto;border-radius:6px;-webkit-user-drag:none;user-select:none}
+#lb figcaption{font-size:14px;color:#a1a1a8;text-align:center}
+#lb figcaption b{color:#f2f2f2;font-weight:600}
+:root[data-mode=light] #lb{background:rgba(250,250,249,.97);color:#121212}
+:root[data-mode=light] #lb figcaption{color:#6b6b6b}
+:root[data-mode=light] #lb figcaption b{color:#121212}
+:root[data-mode=light] .lbb{background:#fff;border-color:#d6d6d3;color:#121212}
+:root[data-mode=light] .lbb:hover{background:#f2f2f0}
+:root[data-mode=light] #lb img{box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.lbb{width:48px;height:48px;border-radius:50%;border:1px solid #3b3b42;background:#18181b;color:#f2f2f2;display:grid;place-items:center;cursor:pointer;justify-self:center}
+.lbb:hover{background:#27272c}
+.lbb svg{width:20px;height:20px}
+.lbx{position:absolute;top:14px;right:14px;z-index:1}
+@keyframes lbin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#loader{display:none}.ecl::after{animation:none}:root[data-vt=page]::view-transition-new(root),::view-transition-new(mock){animation:none}}
+@media(max-width:1000px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.col{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 18px}.col .ic{grid-row:span 3;margin:0}.posters{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev .card{order:2}}
+@media(max-width:760px){.hero-top,.head,.phead,.founder{grid-template-columns:minmax(0,1fr)}.photo{min-height:0;aspect-ratio:3/4}.top nav{display:none}.top .mode{margin-left:auto}.menu{display:block}.reach{grid-template-columns:minmax(0,1fr);max-width:420px}}
+@media(max-width:600px){.jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(5vw,16px));padding:0 max(5vw,16px) 2px}.jump::-webkit-scrollbar{display:none}.jump a{flex:none}.call .ctas .btn{flex:1 1 200px}.ftxt .ctas .btn{flex:1 1 auto}.moon{width:40px;height:40px}dt{padding-right:20px}.reel,.teasers{grid-template-columns:minmax(0,1fr)}.tv{aspect-ratio:4/3}.clip.tall .frame{aspect-ratio:9/16;flex:none}.app .vis{padding:20px 0 0 20px}.app .mock{min-height:340px}.top .wrap{gap:8px}.top .wm{width:104px}.top nav a{padding:10px 8px}.foot{grid-template-columns:minmax(0,1fr) auto}.copy{grid-column:1/-1;grid-row:2}.posters{gap:8px}.soon{gap:10px}.sc h3{font-size:16px;padding:12px 14px 14px}#lb[open]{grid-template-columns:minmax(0,1fr)}#lb figure{padding:64px 10px 88px}#lb img{max-height:calc(100dvh - 190px)}.lbb.prev,.lbb.next{position:absolute;bottom:22px}.lbb.prev{left:calc(50% - 60px)}.lbb.next{right:calc(50% - 60px)}}
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><div class="lw"><img class="wm" src="media/logo.png" alt="" width="786" height="189"><i class="lbar"><s></s></i></div></div>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#" aria-label="Spotlipse home"><img class="wm" src="media/logo.png" alt="Spotlipse" width="786" height="189"></a>
+    <nav aria-label="Main">
+      <a href="#work" id="nav-work">Work</a>
+      <a href="#services" class="x">Services</a>
+      <a href="#founder" id="nav-founder">Founder</a>
+      <a href="#contact" class="x">Contact</a>
+    </nav>
+    <button class="mode" id="mode" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+  </div>
+</header>
+<div id="sheet" hidden>
+  <nav aria-label="Menu">
+    <a href="#work">Work<i>→</i></a>
+    <a href="#services">Services<i>→</i></a>
+    <a href="#founder">Founder<i>→</i></a>
+    <a href="#contact">Contact<i>→</i></a>
+  </nav>
+  <div class="sheet-foot">
+    <a href="https://www.instagram.com/spotlipse/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram @spotlipse</a>
+    <a href="mailto:spotlipse@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>spotlipse@gmail.com</a>
+  </div>
+</div>
+
+<main id="home" data-page="home">
+<section class="band hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <h1>Design, production, <span class="hand">branding.</span></h1>
+      <div class="hero-side">
+        <p>Spotlipse is a creative studio in Tirana, founded in 2022. We build brands, logos and apps, and produce commercials, motion and 3D.</p>
+        <div class="ctas"><a class="btn ink" href="#work">See the work</a><a class="btn soft" href="#contact">Start a project</a></div>
+      </div>
+    </div>
+    <div class="reel">
+      <figure class="clip wide">
+        <div class="frame">
+          <video poster="media/myrea.jpg" controls controlslist="nodownload" autoplay muted loop playsinline preload="auto" aria-label="Myréa Café, promotional ad concept">
+            <source src="media/myrea-4k.mp4" type="video/mp4" media="(min-width: 900px)">
+            <source src="media/myrea-1080.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption><b>Myréa Café</b> Promotional ad concept</figcaption>
+      </figure>
+      <figure class="clip tall">
+        <div class="frame">
+          <video src="media/about.mp4" poster="media/about.jpg" controls controlslist="nodownload" autoplay muted loop playsinline preload="auto" aria-label="About Spotlipse: the studio"></video>
+        </div>
+        <figcaption><b>About Spotlipse</b> The studio.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="selected" style="padding-top:clamp(24px,4vw,56px)">
+  <div class="wrap">
+    <div class="head">
+      <h2>Selected <span class="hand">work.</span></h2>
+      <div>
+        <p>A café brand, a city rebuilt in 3D and the app the studio runs on, with <a class="soonlink" href="#soon">four more on the way</a>.</p>
+        <a class="btn soft" href="#work">See all work</a>
+      </div>
+    </div>
+    <div class="teasers">
+      <a class="tease" href="#myrea">
+        <div class="tv"><img src="media/myrea/p03-t.jpg" alt="Myréa Café cups, hot and iced, with the olive-branch logo" loading="lazy" width="720" height="900"></div>
+        <div class="tt"><b>Myréa Café</b><span>Branding concept</span><i>→</i></div>
+      </a>
+      <a class="tease" href="#tirana">
+        <div class="tv"><img src="media/tirana-night.jpg" alt="3D model of Tirana at night, windows lit" loading="lazy" width="720" height="1280"></div>
+        <div class="tt"><b>Tirana in 3D</b><span>3D city</span><i>→</i></div>
+      </a>
+      <a class="tease" href="#mac">
+        <div class="tv mini" aria-hidden="true"><div class="win"><div class="lights"><i></i><i></i><i></i></div><h4>Good evening, <span class="hand">Orestis.</span></h4><p>Three projects in motion this week.</p><s style="--w:72%"></s><s style="--w:45%"></s><s style="--w:20%"></s></div></div>
+        <div class="tt"><b>Spotlipse for Mac</b><span>App design</span><i>→</i></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band svc" id="services">
+  <div class="wrap">
+    <div class="head">
+      <h2>What we <span class="hand">do.</span></h2>
+      <p>One small studio for the whole job, so the idea, the brand and the picture come from the same place.</p>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19 19 12l3 3-7 7z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></div>
+        <h3>Design</h3>
+        <p>Screens, posters and campaigns with one clear idea behind them.</p>
+        <ul><li>App and web design</li><li>Posters and billboards</li><li>Social media</li><li>Editorial and infographics</li></ul>
+      </div>
+      <div class="col">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></div>
+        <h3>Production</h3>
+        <p>Film, motion and 3D, from a café ad to a whole city.</p>
+        <ul><li>Commercials</li><li>Motion graphics</li><li>3D and product shots</li><li>Editing and colour</li></ul>
+      </div>
+      <div class="col">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+        <h3>Branding</h3>
+        <p>Identities people remember, from the logo to every place it lives.</p>
+        <ul><li>Brand identity</li><li>Logos and wordmarks</li><li>Visual identity systems</li><li>Brand refreshes</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<main id="work-page" data-page="work" hidden>
+<section class="band wtop">
+  <div class="wrap">
+    <a class="back" href="#">← Back to the studio</a>
+    <div class="head">
+      <h1 tabindex="-1">Selected <span class="hand">work.</span></h1>
+      <p>Branding, film, 3D and an app of our own, all made at Spotlipse in Tirana. Three projects to see now, four more on the way.</p>
+    </div>
+    <nav class="jump" aria-label="Projects on this page">
+      <a href="#myrea"><span>01</span>Myréa Café<i>↓</i></a>
+      <a href="#tirana"><span>02</span>Tirana in 3D<i>↓</i></a>
+      <a href="#mac"><span>03</span>Spotlipse for Mac<i>↓</i></a>
+      <a href="#soon"><span>04</span>Coming soon<i>↓</i></a>
+    </nav>
+  </div>
+</section>
+
+<section class="band proj" id="myrea">
+  <div class="wrap">
+    <div class="phead">
+      <div><span class="num">01</span><h2>Myréa Café</h2><p class="kind">Coffee branding concept</p></div>
+      <div>
+        <p class="desc">An identity for a café with a taste of the Aegean: an olive-branch logo, cream and deep green, cups, packaging and a menu, carried through a poster series and a promotional ad concept.</p>
+        <div class="tags"><span class="pill">Branding</span><span class="pill">Logo</span><span class="pill">Posters</span><span class="pill">Menu</span><span class="pill">Promotional ad</span></div>
+      </div>
+    </div>
+    <figure class="clip wide">
+      <div class="frame">
+        <video poster="media/myrea.jpg" controls controlslist="nodownload" muted loop playsinline preload="none" data-auto aria-label="Myréa Café, promotional ad concept">
+          <source src="media/myrea-4k.mp4" type="video/mp4" media="(min-width: 900px)">
+          <source src="media/myrea-1080.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption><b>Myréa Café</b> Promotional ad concept</figcaption>
+    </figure>
+    <div class="posters" id="posters">
+      <button class="tile" type="button" data-full="media/myrea/p01.jpg" data-cap="Title poster"><img src="media/myrea/p01-t.jpg" alt="Title poster: Myréa Café, coffee branding concept, by Spotlipse" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p02.jpg" data-cap="The logo"><img src="media/myrea/p02-t.jpg" alt="The Myréa Café logo: an olive branch over the name" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p03.jpg" data-cap="Cups, hot and iced"><img src="media/myrea/p03-t.jpg" alt="Myréa Café cups, hot and iced, on a marble table" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p04.jpg" data-cap="Bag, box and card"><img src="media/myrea/p04-t.jpg" alt="Myréa Café paper bag, pastry box and card beside two coffees" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p05.jpg" data-cap="The café"><img src="media/myrea/p05-t.jpg" alt="The Myréa Café interior, built around an old olive tree" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p06.jpg" data-cap="Type poster"><img src="media/myrea/p06-t.jpg" alt="Typographic poster on deep green, inviting people in for an espresso at Myréa" loading="lazy" width="720" height="900"></button>
+      <button class="tile" type="button" data-full="media/myrea/p07.jpg" data-cap="Collage"><img src="media/myrea/p07-t.jpg" alt="Collage of the Myréa Café identity: logo, cups, packaging and the café" loading="lazy" width="720" height="900"></button>
+      <button class="tile menu" type="button" data-full="media/myrea/menu.jpg" data-cap="The menu"><img src="media/myrea/menu-t.jpg" alt="The Myréa Café menu: coffee, cocktails, sweets and desserts" loading="lazy" width="695" height="900"></button>
+    </div>
+    <p class="gcap">Seven posters and the menu. Select one to see it full size.</p>
+  </div>
+</section>
+
+<section class="band proj" id="tirana">
+  <div class="wrap split">
+    <article class="card tirana">
+        <div class="vis cmp" id="cmp">
+          <img src="media/tirana-day.jpg" alt="3D model of Tirana at golden hour" loading="lazy">
+          <img class="night" src="media/tirana-night.jpg" alt="The same view of Tirana at night, windows lit" loading="lazy">
+          <span class="lab l">Golden hour</span><span class="lab r">Night</span>
+          <i class="bar"></i>
+          <input type="range" id="cmp-range" min="0" max="100" value="50" aria-label="Slide between golden hour and night">
+        </div>
+    </article>
+    <div class="ptxt">
+      <span class="num">02</span>
+      <h2>Tirana in 3D</h2>
+      <p class="kind">3D city model</p>
+      <p class="desc">A cinematic model of the city, built in Blender with its landmarks, from the Clock Tower to the Pyramid, and lit for golden hour and for night. Drag across the picture to change the light.</p>
+      <div class="tags"><span class="pill">3D</span><span class="pill">Lighting</span><span class="pill live">In progress</span></div>
+      <dl><dt>Built in</dt><dd>Blender</dd><dt>Light</dt><dd>Golden hour and night</dd><dt>Status</dt><dd>In progress</dd></dl>
+    </div>
+  </div>
+</section>
+
+<section class="band proj" id="mac">
+  <div class="wrap split rev">
+    <div class="ptxt">
+      <span class="num">03</span>
+      <h2>Spotlipse for Mac</h2>
+      <p class="kind">App design</p>
+      <p class="desc">The studio runs on its own app: projects, deadlines, portfolio and notes in one calm place. Press the half moon to see its eclipse switch between light and dark. Entries shown are sample content.</p>
+      <div class="tags"><span class="pill">App design</span><span class="pill">SwiftUI</span><span class="pill">macOS</span></div>
+      <dl><dt>Platform</dt><dd>macOS</dd><dt>Built with</dt><dd>SwiftUI</dd><dt>Inside</dt><dd>Projects, upcoming work, portfolio, finance and notes</dd></dl>
+    </div>
+    <article class="card app">
+        <div class="vis">
+          <div class="mock" id="mock">
+            <div class="mside">
+              <div class="lights"><i></i><i></i><i></i></div>
+              <span class="on">Overview</span><span>Projects</span><span>Upcoming work</span><span>Portfolio</span><span>Finance</span>
+              <small>You</small>
+              <span>Notes</span><span>Milestones</span><span>Motivation</span><span>Profile</span>
+            </div>
+            <div class="mmain">
+              <div class="mhead">
+                <div><h4>Good evening, <span class="hand">Orestis.</span></h4><p>Three projects in motion this week.</p></div>
+                <button class="moon" id="moon" aria-label="Switch the app between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+              </div>
+              <div class="mgrid">
+                <div class="mcard"><b>Projects</b>
+                  <div class="prow"><i style="background:#6c8cff"></i>Brand refresh<em>72%</em><span class="pb"><s style="width:72%"></s></span></div>
+                  <div class="prow"><i style="background:var(--milk);box-shadow:inset 0 0 0 1px light-dark(#cfc8b8,transparent)"></i>Product film<em>45%</em><span class="pb"><s style="width:45%"></s></span></div>
+                  <div class="prow"><i style="background:#3fb8a5"></i>Poster series<em>20%</em><span class="pb"><s style="width:20%"></s></span></div>
+                </div>
+                <div class="mcard"><b>Upcoming</b>
+                  <div class="urow">Colour grade<em>Today</em></div>
+                  <div class="urow">Client review<em>Tomorrow</em></div>
+                  <div class="urow">Logo delivery<em>Friday</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </article>
+  </div>
+</section>
+
+<section class="band proj soonb" id="soon">
+  <div class="wrap">
+    <div class="phead">
+      <div><span class="num">04</span><h2>Coming <span class="hand">soon.</span></h2></div>
+      <p class="desc">Four projects in the studio right now. Each one lands here when it's finished. Follow <a href="https://www.instagram.com/spotlipse/" target="_blank" rel="noopener">@spotlipse</a> to see them first.</p>
+    </div>
+    <div class="soon">
+      <article class="sc"><div class="sv"><span class="hand">Coming soon</span></div><h3>Artist Promotional Posters</h3></article>
+      <article class="sc"><div class="sv"><span class="hand">Coming soon</span></div><h3>Floor Planning</h3></article>
+      <article class="sc"><div class="sv"><span class="hand">Coming soon</span></div><h3>Beyond Outpost</h3></article>
+      <article class="sc"><div class="sv"><span class="hand">Coming soon</span></div><h3>3D Aerial View of Athens</h3></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<main id="founder-page" data-page="founder" hidden>
+<section class="band" style="padding-top:clamp(28px,3.5vw,48px)">
+  <div class="wrap">
+    <a class="back" href="#">← Back to the studio</a>
+    <div class="founder">
+      <figure class="photo">
+        <a href="https://www.instagram.com/orstiis/" target="_blank" rel="noopener" aria-label="Orestis Pinani on Instagram">
+          <img src="media/orestis-full.jpg" alt="Orestis Pinani sitting on a stone wall at sunset" width="1500" height="2000">
+          <span class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@orstiis</span>
+        </a>
+      </figure>
+      <div class="ftxt">
+        <h1 tabindex="-1">Meet the <span class="hand">founder.</span></h1>
+        <div class="who">Orestis Pinani</div>
+        <div class="role">Founder of Spotlipse</div>
+        <p class="bio">Orestis founded Spotlipse in Tirana in 2022. The studio stays small on purpose: Orestis leads every project personally, from the first idea through design, production and branding, so every piece carries one clear vision.</p>
+        <dl>
+          <dt>Founded</dt><dd>2022</dd>
+          <dt>Based in</dt><dd>Tirana, Albania</dd>
+          <dt>Focus</dt><dd>Design, production, branding</dd>
+          <dt>Email</dt><dd><a href="mailto:oresti.pinani510@gmail.com">oresti.pinani510@gmail.com</a></dd>
+          <dt>Instagram</dt><dd><a href="https://www.instagram.com/orstiis/" target="_blank" rel="noopener">@orstiis</a></dd>
+          <dt>Studio</dt><dd><a href="https://www.instagram.com/spotlipse/" target="_blank" rel="noopener">@spotlipse</a> · <a href="mailto:spotlipse@gmail.com">spotlipse@gmail.com</a></dd>
+        </dl>
+        <div class="recent">
+          <h2>Recent work</h2>
+          <a href="#myrea"><b>Myréa Café</b><span>Branding concept</span><i>→</i></a>
+          <a href="#tirana"><b>Tirana in 3D</b><span>3D city</span><i>→</i></a>
+          <a href="#mac"><b>Spotlipse for Mac</b><span>App design</span><i>→</i></a>
+        </div>
+        <div class="ctas"><a class="btn ink" href="mailto:oresti.pinani510@gmail.com">Email Orestis</a><a class="btn soft" href="https://www.instagram.com/orstiis/" target="_blank" rel="noopener">Instagram</a><a class="btn soft" href="https://www.linkedin.com/in/orestis-pinani-b09747390/" target="_blank" rel="noopener">LinkedIn</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="black" id="contact">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="ecl" aria-hidden="true"><i></i></div>
+  <div class="fade" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="call">
+      <img class="wm" src="media/logo.png" alt="Spotlipse" width="786" height="189" loading="lazy">
+      <h2>Have a project in <span class="hand">mind?</span></h2>
+      <p>Tell us what you're making and when you need it. Messages go straight to Orestis.</p>
+      <div class="ctas"><a class="btn light" href="mailto:spotlipse@gmail.com">Email the studio</a><a class="btn line" href="https://www.instagram.com/spotlipse/" target="_blank" rel="noopener">Instagram @spotlipse</a></div>
+      <div class="reach">
+        <div class="rc"><small>The studio</small><a href="mailto:spotlipse@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>spotlipse@gmail.com</a><a href="https://www.instagram.com/spotlipse/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@spotlipse</a></div>
+        <div class="rc"><small>Orestis Pinani, founder</small><a href="mailto:oresti.pinani510@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>oresti.pinani510@gmail.com</a><a href="https://www.instagram.com/orstiis/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@orstiis</a><a href="https://www.linkedin.com/in/orestis-pinani-b09747390/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.5v.01M12 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M12 10.5V16"/></svg>LinkedIn</a></div>
+      </div>
+    </div>
+    <div class="foot">
+      <img class="wm" src="media/logo.png" alt="Spotlipse" width="786" height="189" loading="lazy">
+      <span class="copy" id="copy">© <span id="year">2026</span> Spotlipse</span>
+      <button class="btn line totop" id="totop" type="button">Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+</footer>
+<div id="blurfx" aria-hidden="true"></div>
+<dialog id="lb" aria-label="Myréa Café posters">
+  <button class="lbb lbx" id="lb-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="lbb prev" id="lb-prev" type="button" aria-label="Previous poster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+  <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <button class="lbb next" id="lb-next" type="button" aria-label="Next poster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+</dialog>
+
+<script>
+{
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // first visit: the same loader as between pages (wordmark in, line fills, fade out); once per visit, click to skip
+  try { sessionStorage.setItem('sp-intro', '1'); } catch (e) {}
+  if (root.classList.contains('boot')) {
+    const ld = document.getElementById('loader');
+    let done = false;
+    const bootOut = () => {
+      if (done) return;
+      done = true;
+      ld.classList.add('held');
+      root.classList.remove('boot');
+      setTimeout(() => ld.classList.remove('held'), 500);
+    };
+    // fade out the moment the line has filled (it starts at first paint, after the fonts arrive)
+    ld.querySelector('.lbar s').addEventListener('animationend', () => setTimeout(bootOut, 120), { once: true });
+    setTimeout(bootOut, 3200);
+    ld.addEventListener('click', bootOut, { once: true });
+  }
+
+  // videos: own controls, no download, one with sound at a time
+  const vids = [...document.querySelectorAll('.clip video')];
+  vids.forEach(v => {
+    v.addEventListener('contextmenu', e => e.preventDefault());
+    v.addEventListener('dragstart', e => e.preventDefault());
+    v.addEventListener('volumechange', () => {
+      if (!v.muted && v.volume > 0) vids.forEach(x => { if (x !== v) x.muted = true; });
+    });
+  });
+
+  // Tirana: golden hour to night
+  const cmp = document.getElementById('cmp');
+  const range = document.getElementById('cmp-range');
+  const setP = () => cmp.style.setProperty('--p', range.value + '%');
+  range.addEventListener('input', setP);
+  setP();
+  let drag = null;
+  const toX = x => {
+    const r = cmp.getBoundingClientRect();
+    range.value = Math.round(Math.min(100, Math.max(0, (x - r.left) / r.width * 100)));
+    setP();
+  };
+  cmp.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    drag = { id: e.pointerId, x: e.clientX, moved: false, touch: e.pointerType !== 'mouse' };
+    if (!drag.touch) { cmp.setPointerCapture(e.pointerId); toX(e.clientX); e.preventDefault(); }
+  });
+  cmp.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.touch && !drag.moved && Math.abs(e.clientX - drag.x) < 6) return;
+    drag.moved = true; toX(e.clientX);
+  });
+  cmp.addEventListener('pointerup', e => { if (drag && drag.touch && !drag.moved) toX(e.clientX); drag = null; });
+  cmp.addEventListener('pointercancel', () => { drag = null; });
+
+  // the app mock's own eclipse switch
+  const mock = document.getElementById('mock');
+  const moon = document.getElementById('moon');
+  let mockDark = null;
+  moon.addEventListener('click', () => {
+    mockDark = !(mockDark === null ? root.dataset.mode !== 'light' : mockDark);
+    const m = mock.getBoundingClientRect(), b = moon.getBoundingClientRect();
+    root.style.setProperty('--ex', ((b.left + b.width / 2 - m.left) / m.width * 100) + '%');
+    root.style.setProperty('--ey', ((b.top + b.height / 2 - m.top) / m.height * 100) + '%');
+    const apply = () => { mock.style.colorScheme = mockDark ? 'dark' : 'light'; };
+    if (document.startViewTransition && !reduce) {
+      mock.style.viewTransitionName = 'mock';
+      document.startViewTransition(apply).finished.finally(() => { mock.style.viewTransitionName = ''; });
+    } else apply();
+  });
+
+  // page theme: black by default, white on request, with a quick eclipse from the button
+  const modeBtn = document.getElementById('mode');
+  const themeMeta = document.querySelector('meta[name=theme-color]');
+  const label = () => modeBtn.setAttribute('aria-label', root.dataset.mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+  const setMode = light => {
+    if (light) root.dataset.mode = 'light'; else delete root.dataset.mode;
+    try { localStorage.setItem('sp-theme', light ? 'light' : 'dark'); } catch (e) {}
+    themeMeta.content = light ? '#ffffff' : '#0b0b0c';
+    label();
+    mockDark = null; mock.style.colorScheme = '';
+  };
+  label();
+  modeBtn.addEventListener('click', () => {
+    const light = root.dataset.mode !== 'light';
+    const b = modeBtn.getBoundingClientRect();
+    root.style.setProperty('--rx', (b.left + b.width / 2) + 'px');
+    root.style.setProperty('--ry', (b.top + b.height / 2) + 'px');
+    if (document.startViewTransition && !reduce) {
+      root.dataset.vt = 'page';
+      document.startViewTransition(() => setMode(light)).finished.finally(() => { delete root.dataset.vt; });
+    } else setMode(light);
+  });
+
+  // phone menu: a sheet under the header with the four places and the studio's contacts
+  const menuBtn = document.getElementById('menu');
+  const sheet = document.getElementById('sheet');
+  const topBar = document.querySelector('.top');
+  const sheetLinks = [...sheet.querySelectorAll('nav a')];
+  const setMenu = (open, viaKeys) => {
+    if (open === !sheet.hidden) return;
+    if (open) sheet.style.setProperty('--hh', Math.round(topBar.getBoundingClientRect().bottom) + 'px');
+    sheet.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    root.classList.toggle('lock', open);
+    if (open && viaKeys) sheetLinks[0].focus();
+  };
+  menuBtn.addEventListener('click', e => setMenu(sheet.hidden, e.detail === 0));
+  sheet.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menuBtn.focus(); } });
+  matchMedia('(max-width: 760px)').addEventListener('change', e => { if (!e.matches) setMenu(false); });
+
+  // three pages in one file: the studio (home), the work (#work) and the founder (#founder)
+  const pages = [...document.querySelectorAll('main[data-page]')];
+  const navCur = { work: document.getElementById('nav-work'), founder: document.getElementById('nav-founder') };
+  const titles = { home: 'Spotlipse Studio', work: 'Work · Spotlipse Studio', founder: 'Founder · Spotlipse Studio' };
+  let cur = null, booted = false;
+  const setPage = name => {
+    pages.forEach(p => {
+      const on = p.dataset.page === name;
+      p.hidden = !on;
+      p.querySelectorAll('video').forEach(v => {
+        if (!on) v.pause();
+        else if (v.autoplay || 'auto' in v.dataset) v.play().catch(() => {});
+      });
+    });
+    Object.entries(navCur).forEach(([k, a]) => a.classList.toggle('cur', k === name));
+    sheetLinks.forEach(a => {
+      const here = a.getAttribute('href') === '#' + name;
+      a.classList.toggle('cur', here);
+      if (here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = titles[name];
+    cur = name;
+  };
+  const top0 = () => scrollTo({ top: 0, behavior: 'instant' });
+
+  // between pages the wordmark fades in, a line fills, and it fades out again
+  const loader = document.getElementById('loader');
+  let swapT = null, outT = null, goT = null;
+  const route = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    let page, el = null;
+    if (h === 'work' || h === 'founder') page = h;
+    else if (h === 'contact') { page = cur || 'home'; el = document.getElementById('contact'); }
+    else {
+      el = (h && document.getElementById(h)) || null;
+      const m = el && el.closest('main[data-page]');
+      page = m ? m.dataset.page : 'home';
+      if (el === m) el = null;
+    }
+    const land = changed => {
+      if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: changed ? 'instant' : 'smooth' }));
+      else if (changed || !h) top0();
+      if (booted && changed && !el && cur !== 'home') { const t = document.querySelector('main[data-page="' + cur + '"] h1'); if (t) t.focus({ preventScroll: true }); }
+    };
+    const loading = loader.classList.contains('on');
+    if (page === cur && !loading) { land(false); return; }
+    if (cur === null || reduce || root.classList.contains('boot')) { setPage(page); land(true); return; }
+    clearTimeout(swapT); clearTimeout(outT); clearTimeout(goT);
+    if (!loading) { loader.classList.remove('go'); void loader.offsetWidth; loader.classList.add('on', 'go'); }
+    swapT = setTimeout(() => {
+      const changed = page !== cur;
+      setPage(page); land(changed);
+      outT = setTimeout(() => {
+        loader.classList.remove('on');
+        goT = setTimeout(() => loader.classList.remove('go'), 460);
+      }, 380);
+    }, loading ? 120 : 340);
+  };
+  addEventListener('hashchange', route);
+  route();
+  booted = true;
+
+  // Myréa posters: open full size, step through with arrows or a swipe
+  const lb = document.getElementById('lb');
+  const lbImg = document.getElementById('lb-img');
+  const lbCap = document.getElementById('lb-cap');
+  const tiles = [...document.querySelectorAll('#posters .tile')];
+  let at = 0, opener = null;
+  const showPoster = i => {
+    at = (i + tiles.length) % tiles.length;
+    const t = tiles[at], im = t.querySelector('img');
+    lbImg.src = t.dataset.full;
+    lbImg.alt = im.alt;
+    lbCap.innerHTML = '<b>' + t.dataset.cap + '</b> · ' + (at + 1) + ' of ' + tiles.length;
+    new Image().src = tiles[(at + 1) % tiles.length].dataset.full;
+  };
+  tiles.forEach((t, i) => t.addEventListener('click', () => { opener = t; showPoster(i); lb.showModal(); }));
+  document.getElementById('lb-prev').addEventListener('click', () => showPoster(at - 1));
+  document.getElementById('lb-next').addEventListener('click', () => showPoster(at + 1));
+  document.getElementById('lb-x').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+  lb.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showPoster(at - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); showPoster(at + 1); }
+  });
+  lb.addEventListener('close', () => { if (opener) opener.focus({ preventScroll: true }); });
+  let sx = null;
+  lb.addEventListener('pointerdown', e => { sx = e.clientX; });
+  lb.addEventListener('pointerup', e => {
+    if (sx !== null && Math.abs(e.clientX - sx) > 50 && e.pointerType !== 'mouse') showPoster(at + (e.clientX < sx ? 1 : -1));
+    sx = null;
+  });
+  [lbImg, ...tiles.map(t => t.querySelector('img'))].forEach(im => {
+    im.addEventListener('contextmenu', e => e.preventDefault());
+    im.draggable = false;
+  });
+
+  // night sky: pixel stars in about 10% of the cells, only where the fade has turned dark
+  const foot = document.getElementById('contact');
+  const cv = document.getElementById('stars');
+  const ctx = cv.getContext('2d');
+  const P = 3, CELL = 16;
+  let stars = [];
+  const build = () => {
+    const W = foot.clientWidth, H = foot.clientHeight;
+    cv.width = Math.ceil(W / P); cv.height = Math.ceil(H / P);
+    const fr = foot.getBoundingClientRect();
+    const fade = foot.querySelector('.fade').offsetHeight;
+    const keep = [...foot.querySelectorAll('.call > *, .foot > *')].map(el => {
+      let r = el.getBoundingClientRect();
+      if (el.tagName !== 'IMG' && el.tagName !== 'BUTTON') { const rg = document.createRange(); rg.selectNodeContents(el); r = rg.getBoundingClientRect(); }
+      return [(r.left - fr.left - 14) / P, (r.top - fr.top - 14) / P, (r.right - fr.left + 14) / P, (r.bottom - fr.top + 14) / P];
+    });
+    let s = 20221;
+    const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    stars = [];
+    for (let cy = 0; cy < cv.height; cy += CELL) for (let cx = 0; cx < cv.width; cx += CELL) {
+      const hit = rnd() < 0.1, x = cx + 2 + Math.floor(rnd() * (CELL - 4)), y = cy + 2 + Math.floor(rnd() * (CELL - 4)), k = rnd(), c = rnd(), tw = rnd();
+      if (!hit) continue;
+      const dark = Math.min(1, Math.max(0, (y * P - fade * 0.55) / (fade * 0.45)));
+      if (dark <= 0 || keep.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) continue;
+      stars.push({ x, y, size: k < 0.72 ? 0 : k < 0.95 ? 1 : 2, col: c < 0.8 ? '255,255,255' : '241,237,228', a: dark * (0.55 + 0.45 * tw), dim: false });
+    }
+    draw();
+  };
+  const px = (x, y, col, a) => { ctx.fillStyle = 'rgba(' + col + ',' + a + ')'; ctx.fillRect(x, y, 1, 1); };
+  const draw = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    stars.forEach(st => {
+      const a = st.dim ? st.a * 0.3 : st.a;
+      px(st.x, st.y, st.col, a);
+      if (st.size >= 1) [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => px(st.x + dx, st.y + dy, st.col, a * 0.7));
+      if (st.size === 2) [[2,0],[-2,0],[0,2],[0,-2]].forEach(([dx, dy]) => px(st.x + dx, st.y + dy, st.col, a * 0.35));
+    });
+  };
+  const skyRO = new ResizeObserver(build);
+  skyRO.observe(foot);
+  let twinkle = null;
+  const skyIO = new IntersectionObserver(([e]) => {
+    clearInterval(twinkle);
+    if (e.isIntersecting && !reduce) twinkle = setInterval(() => {
+      if (root.dataset.mode === 'light') return;
+      stars.forEach(st => { if (Math.random() < 0.08) st.dim = !st.dim; });
+      draw();
+    }, 650);
+  });
+  skyIO.observe(foot);
+
+  // footer: the year keeps itself current
+  const yearNow = String(new Date().getFullYear());
+  document.getElementById('year').textContent = yearNow;
+
+  // back to top: one screen-sized blur layer (GPU) fades in and out while the page flies up
+  const fx = document.getElementById('blurfx');
+  let flying = false;
+  document.getElementById('totop').addEventListener('click', () => {
+    const start = scrollY;
+    if (reduce || start < 4) { scrollTo({ top: 0, behavior: 'instant' }); return; }
+    if (flying) return;
+    flying = true;
+    fx.classList.add('on');
+    const dur = Math.min(1000, 480 + start * 0.08), t0 = performance.now();
+    const peak = Math.min(1, Math.max(0.45, start / 2400));
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: Math.round(start * (1 - ease(t))), behavior: 'instant' });
+      fx.style.opacity = (Math.sin(Math.PI * t) * peak).toFixed(3);
+      if (t < 1) requestAnimationFrame(step);
+      else { fx.style.opacity = '0'; fx.classList.remove('on'); flying = false; }
+    };
+    requestAnimationFrame(step);
+  });
+
+  // easter egg: linger on the copyright
+  const copy = document.getElementById('copy');
+  const copyHTML = copy.innerHTML;
+  let eggT = null;
+  copy.addEventListener('pointerenter', () => {
+    clearTimeout(eggT);
+    eggT = setTimeout(() => { copy.textContent = "don't think about it 😛"; copy.classList.add('egg'); }, 2500);
+  });
+  const unegg = () => {
+    copy.classList.remove('egg');
+    copy.innerHTML = copyHTML;
+    document.getElementById('year').textContent = yearNow;
+  };
+  const leave = e => {
+    clearTimeout(eggT);
+    if (e.pointerType !== 'mouse' && copy.classList.contains('egg')) eggT = setTimeout(unegg, 2500);
+    else unegg();
+  };
+  copy.addEventListener('pointerleave', leave);
+  copy.addEventListener('pointercancel', leave);
+  copy.addEventListener('contextmenu', e => e.preventDefault());
+}
+</script>
+</body>
+</html>
