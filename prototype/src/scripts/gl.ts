@@ -1,4 +1,5 @@
-// Two paper effects on one canvas: the curling rip, and leaf shadows that harden into a skyline.
+// Every full-screen effect, on one canvas: the curling rip, leaf shadows that harden into a skyline,
+// city lights that melt into a planet and get engraved, and the eclipse.
 const NOISE = `
 float h(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 q){return fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);}
@@ -78,6 +79,66 @@ void main(){
   o=c;
 }`;
 
+const DREAM_F = `#version 300 es
+precision highp float;in vec2 q;uniform vec2 R,lean;uniform vec4 b1,b2,c1,c2;uniform float blur,gather,back,second,lines;uniform sampler2D p1,p2;out vec4 o;
+${NOISE}
+vec3 pic(sampler2D s,vec4 b,vec2 x){vec2 uv=(x-b.xy)/b.zw;vec2 e=vec2(1.-smoothstep(.86,1.,uv.x),smoothstep(0.,.1,uv.y));
+  return max(texture(s,clamp(uv,0.,1.)).rgb-vec3(.095),0.)*1.1*e.x*e.y;}
+void main(){
+  float u=min(R.x,R.y);vec3 bg=vec3(.068,.064,.072);
+  vec3 col=bg;float a=back;
+  vec3 glow=vec3(0.);
+  if(gather<1.){
+    for(int i=0;i<26;i++){float f=float(i);
+      vec2 s=vec2((f+h(f))/26.*R.x,R.y*(.70+.27*h(f+40.)));
+      float g=smoothstep(h(f+7.)*.35,.62+h(f+7.)*.3,gather);
+      vec2 c=c1.xy+vec2(cos(f*2.4),sin(f*2.4))*c1.z*.62*sqrt(h(f+3.));
+      vec2 m=mix(s,c,g)-vec2(0.,sin(g*3.14)*u*.12);
+      float r=mix(u*.004,u*(.035+.05*h(f+11.)),blur)*mix(1.,3.2,g),d=length(q-m);
+      float w=1.-smoothstep(r*mix(.94,.1,g),r,d);w*=mix(1.+.35*smoothstep(r*.6,r*.95,d),1.,g);
+      vec3 warm=mix(vec3(1.,.62,.24),vec3(1.,.85,.55),h(f+5.)),cool=mix(vec3(1.,.12,.5),vec3(.25,.18,1.),h(f+9.));
+      glow+=w*mix(warm,cool,smoothstep(.0,.8,g+blur*.25*h(f+2.)))*mix(.42,.3,g);}
+    glow*=smoothstep(0.,.25,blur)*(1.-smoothstep(.72,1.,gather));
+  }
+  vec2 l=lean*u*.018;
+  vec3 A=pic(p1,b1,q-l),B=pic(p2,b2,q-l);
+  vec3 P=mix(A,B,second)*smoothstep(.55,1.,gather);
+  float g=(h2(q*1.4)-.5);
+  col+=P;col*=1.+g*.34;col+=g*.028;
+  if(lines>0.){
+    vec4 cc=mix(c1,c2,second);vec2 k=(q-l-cc.xy)/cc.z;float raw=dot(P,vec3(.34,.42,.24))*1.25,rr=min(dot(k,k),1.);
+    float form=clamp(dot(normalize(vec3(k,sqrt(1.-rr)+.05)),normalize(vec3(.38,-.55,.62))),0.,1.);
+    float lum=raw*(.10+.95*form*form)*(.55+1.1*smoothstep(.55,.95,raw));
+    float x=clamp(k.x,-.97,.97),bow=sqrt(1.-x*x*.8),n=u/8.5;
+    float v1=k.y/bow*n*.62+k.x*2.2,v2=(k.x*.78+k.y*.62)*n*.72+k.y*k.y*5.;
+    float t1=abs(fract(v1)-.5)*2.,t2=abs(fract(v2)-.5)*2.,f1=fwidth(v1)*2.,f2=fwidth(v2)*2.;
+    float w1=clamp(lum*.78,.05,.74),w2=clamp((lum-.5)*.7,0.,.4);
+    float ink=max(1.-smoothstep(w1-f1,w1+f1*.4,t1),(1.-smoothstep(w2-f2,w2+f2*.4,t2))*step(.01,w2))*smoothstep(.07,.13,raw);
+    vec3 E=mix(vec3(.082,.078,.055),vec3(.92,.922,.95),ink);
+    float edge=lines*(R.x*1.12)-R.x*.06+(n1(q.y*.03)-.5)*26.+(n1(q.y*.3)-.5)*7.;
+    float on=1.-smoothstep(-1.,1.,q.x-edge);
+    col=mix(col,E,on);col=mix(col,vec3(.92,.922,.95),(1.-smoothstep(1.,2.6,abs(q.x-edge)))*step(lines,.999));
+    a=max(a,on);
+  }
+  o=vec4(col*a+glow,a);
+}`;
+const ECL_F = `#version 300 es
+precision highp float;in vec2 q;uniform vec2 R;uniform vec3 sun;uniform float off,dark,cor,dot_;out vec4 o;
+${NOISE}
+float v2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){
+  float r=sun.z;vec2 k=(q-sun.xy)/r;float d=length(k);vec2 n=k/max(d,.001);
+  float s=.55*v2(n*2.6+7.)+.3*v2(n*6.+2.)+.15*v2(n*15.+d*.8);
+  float reach=mix(1.7,5.2,s*s);
+  float c=exp(-(d-1.)*reach)*.95+exp(-(d-1.)*1.05)*.20;c+=exp(-abs(d-1.02)*34.)*.8;c*=smoothstep(.985,1.012,d)*cor;
+  vec2 bp=normalize(vec2(-.72,.50));float bead=exp(-length(k-bp)*7.)*smoothstep(0.,.35,cor)*(1.-smoothstep(.35,.95,cor));
+  vec3 light=mix(vec3(1.,.80,.46),vec3(1.,.96,.86),clamp(c,0.,1.))*c+vec3(1.,.95,.8)*bead*2.6;
+  vec2 m=k-vec2(.72,-.50)*off;float md=length(m),aa=1.6/r,moon=1.-smoothstep(1.018-aa,1.018+aa,md);
+  float g=(h2(q*1.3)-.5)*.03;
+  float a=max(dark,moon);vec3 base=mix(vec3(.028,.024,.022),vec3(.94,.90,.80),dot_*moon)+g*(1.-dot_*moon)*.7;
+  o=vec4(base*a+light*(1.-moon*(1.-bead*.0)),a);
+}`;
+
 export type Paper = ReturnType<typeof createPaper>;
 
 export function createPaper(cv: HTMLCanvasElement) {
@@ -96,7 +157,7 @@ export function createPaper(cv: HTMLCanvasElement) {
     for (let i = 0; i < gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(P, i)!.name; u[n] = gl.getUniformLocation(P, n)!; }
     return { P, u };
   };
-  const curl = prog(CURL_V, CURL_F), shade = prog(FULL_V, SHADE_F), city = prog(FULL_V, CITY_F);
+  const curl = prog(CURL_V, CURL_F), shade = prog(FULL_V, SHADE_F), city = prog(FULL_V, CITY_F), dream = prog(FULL_V, DREAM_F), ecl = prog(FULL_V, ECL_F);
 
   const NX = 170, NY = 260, v = new Float32Array((NX + 1) * (NY + 1) * 2), ix = new Uint32Array(NX * NY * 6);
   for (let j = 0, k = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { v[k++] = i / NX; v[k++] = j / NY; }
@@ -111,7 +172,7 @@ export function createPaper(cv: HTMLCanvasElement) {
   const grid = vao(v, ix), quad = vao(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
 
   const tex: Record<string, WebGLTexture> = {};
-  const load = (name: string, unit: number, src: HTMLCanvasElement) => {
+  const load = (name: string, unit: number, src: TexImageSource) => {
     tex[name] ??= gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex[name]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
@@ -119,7 +180,7 @@ export function createPaper(cv: HTMLCanvasElement) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
-  let W = 1, H = 1;
+  let W = 1, H = 1, worlds = { b1: [0, 0, 1, 1], b2: [0, 0, 1, 1], c1: [0, 0, 1, 0], c2: [0, 0, 1, 0] };
   const clear = () => { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); };
   const set = (o: { P: WebGLProgram; u: Record<string, WebGLUniformLocation> }, vals: Record<string, number>, units: Record<string, number> = {}) => {
     gl.useProgram(o.P); gl.uniform2f(o.u.R, W, H);
@@ -130,7 +191,21 @@ export function createPaper(cv: HTMLCanvasElement) {
     size(w: number, h: number, k: number) { W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k); gl.viewport(0, 0, cv.width, cv.height); },
     sheet: (c: HTMLCanvasElement) => load('sheet', 0, c),
     city(l: HTMLCanvasElement, s: HTMLCanvasElement, w: HTMLCanvasElement) { load('leaf', 1, l); load('sky', 2, s); load('win', 3, w); },
+    planets(a: TexImageSource, b: TexImageSource) { load('p1', 4, a); load('p2', 5, b); },
+    worlds(w: typeof worlds) { worlds = w; },
     clear,
+    /** City lights lose focus, gather into the planet, and are redrawn as engraved lines. Draws over whatever is there. */
+    dream(v: { blur: number; gather: number; back: number; second: number; lines: number }, lean: [number, number], fresh: boolean) {
+      if (fresh) clear(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
+      const { blur, gather, back, second, lines } = v;
+      set(dream, { blur, gather, back, second, lines }, { p1: 4, p2: 5 }); gl.uniform2f(dream.u.lean, lean[0], lean[1]);
+      for (const k of ['b1', 'b2', 'c1', 'c2'] as const) gl.uniform4fv(dream.u[k], worlds[k]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    },
+    eclipse(x: number, y: number, r: number, off: number, dark: number, cor: number, dot_: number) {
+      clear(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
+      set(ecl, { off, dark, cor, dot_ }); gl.uniform3f(ecl.u.sun, x, y, r); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    },
     rip(p: number) {
       clear(); gl.disable(gl.DEPTH_TEST);
       gl.bindVertexArray(quad); set(shade, { p }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

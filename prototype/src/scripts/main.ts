@@ -9,7 +9,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
 // Total scroll length in screens. Scene positions in the page use the same units.
-const LEN = 10;
+const LEN = 21;
 
 const tile = grain();
 const paper = (name: string, c: HTMLCanvasElement) => c.toBlob(b => b && root.style.setProperty(name, `url(${URL.createObjectURL(b)})`));
@@ -26,18 +26,25 @@ let gl: ReturnType<typeof createPaper> = null;
 try { gl = createPaper(cv); } catch (e) { console.warn('Paper effects unavailable', e); }
 
 let master: gsap.core.Timeline | null = null, intro: gsap.core.Timeline | null = null, introDone = false;
-const S = { rip: 0, leaf: 0, city: 0, night: 0, drift: 0 };
+const S = { rip: 0, leaf: 0, city: 0, night: 0, drift: 0, blur: 0, gather: 0, back: 0, second: 0, lines: 0, done: 0 };
+const E = { x: 0, y: 0, r: 1, off: 2.6, dark: 0, cor: 0, dot: 0, on: 0 };
+const lean = { x: 0, y: 0 };
 let last = '';
 const nightPic = $('.city .night');
 
 function paint() {
-  if (!gl) return;
-  const key = [S.rip, S.leaf, S.city, S.night, S.drift].map(n => n.toFixed(4)).join();
+  if (!gl || !root.classList.contains('staged')) return;
+  const key = [S.rip, S.leaf, S.city, S.night, S.drift, S.blur, S.gather, S.back, S.second, S.lines, S.done, lean.x, lean.y, E.x, E.y, E.r, E.off, E.dark, E.cor, E.dot, E.on].map(n => n.toFixed(4)).join();
   if (key === last) return;
   last = key;
-  const ripping = S.rip > 0 && S.rip < 1, city = S.leaf > 0;
-  cv.style.visibility = ripping || city ? 'visible' : 'hidden';
-  if (ripping) gl.rip(S.rip); else if (city) gl.skyline(S.city, S.leaf, S.night, S.drift);
+  const ripping = S.rip > 0 && S.rip < 1, city = S.leaf > 0 && !S.done, dream = S.blur > 0 && !S.done;
+  cv.style.visibility = ripping || city || E.on ? 'visible' : 'hidden';
+  if (E.on) gl.eclipse(E.x, E.y, E.r, E.off, E.dark, E.cor, E.dot);
+  else if (ripping) gl.rip(S.rip);
+  else if (city) {
+    if (S.back < 1) gl.skyline(S.city, S.leaf, S.night, S.drift);
+    if (dream) gl.dream(S, [lean.x, lean.y], S.back >= 1);
+  }
   nightPic.style.opacity = String(gsap.utils.clamp(0, 1, S.night * 1.15 - 0.1));
 }
 
@@ -49,20 +56,25 @@ const place = (sel: string) => {
 function build() {
   const at = master?.scrollTrigger ? master.progress() : 0;
   master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
-  gsap.set('.disc,.disc>*', { clearProps: 'all' });
+  nightPic.style.opacity = '';
+  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
   const staged = !!gl && !calm.matches && innerHeight >= 460;
   root.classList.toggle('staged', staged);
   if (!staged || !gl) return;
 
   const W = stage.clientWidth, H = stage.clientHeight, k = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.5);
   // measure everything at rest, before anything moves
-  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low') };
+  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), ecl: place('.a-ecl'), stop: place('.stopdot') };
   A.seal2.y -= H; // the second table sits one screen lower until the camera pans down
   gl.size(W, H, k);
   gl.sheet(snapshot(sheet, W, H, k, tile));
   gl.city(leaves(W, H), ...skyline(W, H, k));
   // draw each effect once now, so nothing compiles in the middle of a scroll
-  gl.rip(0.5); gl.skyline(0.5, 1, 0.5, 0); gl.clear();
+  gl.rip(0.5); gl.skyline(0.5, 1, 0.5, 0);
+  const wide = W > H, h1 = wide ? H * 1.45 : W * 1.69, h2 = wide ? H * 1.15 : W * 1.65, y2 = wide ? H * 0.5 : H * 0.87;
+  const G = { b1: [-8, H * 1.1 - h1, h1 * 0.8, h1], b2: [-8, y2 - h2 * 0.48, h2 * 0.8, h2], c1: [h1 * 0.133, H * 1.1 - h1 * 0.187, h1 * 0.274, 0], c2: [h2 * 0.04 - 8, y2, h2 * 0.374, 0] };
+  gl.worlds(G);
+  gl.dream({ blur: 1, gather: 0.5, back: 1, second: 0.5, lines: 0.5 }, [0, 0], true); gl.eclipse(W / 2, H / 2, 100, 1, 0.5, 0.5, 0); gl.clear();
   root.style.setProperty('--disc', A.dial.w + 'px');
   const D = A.dial.w, sunScale = 720 / 1000, to = (p: { x: number; y: number; w: number }, grow = 1) => ({ x: p.x, y: p.y, scale: (p.w / D) * grow });
   last = '';
@@ -71,6 +83,16 @@ function build() {
   gsap.set('.d-dot,.d-seal', { autoAlpha: 0 });
   gsap.set(disc, { x: A.dial.x, y: A.dial.y, scale: 1 });
   gsap.set('.tirana', { autoAlpha: 0 });
+  // hidden with opacity, not visibility, so their links and buttons can still be reached with Tab
+  gsap.set('.yume,.album,.end,.last', { opacity: 0, pointerEvents: 'none' });
+  const R2 = G.c2[2] * 2, face = 720 / 146; // the sun drawing is 720 wide and its face has a radius of 146
+  const recTo = (p: { x: number; y: number; w: number }) => ({ x: p.x, y: p.y, scale: p.w / R2 });
+  root.style.setProperty('--rec', R2 + 'px');
+  gsap.set('.rec', { x: G.c2[0], y: G.c2[1], scale: 1, autoAlpha: 0, zIndex: 9 });
+  const er = A.ecl.w / 2;
+  gsap.set('.e-sun', { x: A.ecl.x, y: A.ecl.y, width: er * face, height: er * face, margin: -er * face / 2, autoAlpha: 0 });
+  Object.assign(E, { x: A.ecl.x, y: A.ecl.y, r: er, off: 2.6, dark: 0, cor: 0, dot: 0, on: 0 });
+  Object.assign(S, { blur: 0, gather: 0, back: 0, second: 0, lines: 0, done: 0 });
 
   const T = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
   T.set({}, {}, LEN);
@@ -127,10 +149,75 @@ function build() {
     .to('.myrea .paper', { opacity: 0.4, duration: 0.8 }, 8.3)
     .to('.tirana', { color: '#f4e3c4', duration: 0.3 }, 8.45);
 
+  const on = (sel: string, t: number) => T.set(sel, { opacity: 1, pointerEvents: 'auto' }, t), off = (sel: string, t: number) => T.set(sel, { opacity: 0, pointerEvents: 'none' }, t);
+
+  // 4 → 5: the lit windows lose focus, drift up and gather into the planet
+  T.to('.city', { y: H * 1.2, rotation: -9, duration: 0.5, ease: 'power2.in' }, 9.95)
+    .to('.tirana .about', { x: -W * 0.7, rotation: 4, duration: 0.4, ease: 'power2.in' }, 9.95)
+    .set('.tirana', { autoAlpha: 0 }, 10.5).set(disc, { autoAlpha: 0 }, 10.5)
+    .to(S, { blur: 1, duration: 0.8, ease: 'power1.inOut' }, 9.9)
+    .to(S, { city: 0.42, duration: 0.7 }, 10.0)
+    .to(S, { back: 1, duration: 0.7 }, 10.15)
+    .to(S, { gather: 1, duration: 1.05, ease: 'power1.inOut' }, 10.45);
+  on('.yume', 11.1);
+  T.from('.dream.one span', { x: W * 0.8, duration: 0.3, stagger: 0.08, ease: frames(5) }, 11.15)
+    .from('.yume .about', { y: H * 0.6, duration: 0.35, ease: frames(6) }, 11.35);
+  // the type wall slams shut; behind it the planet changes
+  $$('.wall p').forEach((el, i) => {
+    const right = W * 1.1, left = -el.offsetWidth * 1.05, k = ((i * 4) % 11) * 0.028; // a row can be far wider than a phone
+    T.fromTo(el, { x: i % 2 ? right : left }, { x: 0, duration: 0.3, ease: frames(5) }, 12.3 + k).to(el, { x: i % 2 ? left : right, duration: 0.34, ease: 'power2.in' }, 13.05 + k);
+  });
+  T.set(S, { second: 1 }, 12.95).set('.dream.one', { opacity: 0 }, 12.95).fromTo('.dream.two', { opacity: 0 }, { opacity: 1, duration: 0.001 }, 12.95);
+
+  // 5 → 6: the glow is redrawn as engraved lines, and the disc turns to gold
+  T.to(S, { lines: 1, duration: 0.95 }, 14.05)
+    .to('.dream.two', { x: W * 0.7, duration: 0.4, ease: 'power2.in' }, 14.35)
+    .to('.yume .about', { x: W * 0.7, duration: 0.4, ease: 'power2.in' }, 14.4);
+  off('.yume', 14.85);
+  T.set('.rec', { autoAlpha: 1 }, 15.0)
+    .fromTo('.rec', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(51% at 50% 50%)', duration: 0.3, ease: 'power1.inOut' }, 15.0);
+  on('.album', 15.32);
+  T.set(S, { done: 1 }, 15.33)
+    .fromTo('.frame', { scale: 1.35 }, { scale: 1, duration: 0.25, ease: frames(5) }, 15.36)
+    .to('.rec', { ...recTo(A.rec), duration: 0.75, ease: 'power2.inOut' }, 15.36)
+    .fromTo('.rec img', { rotation: 0 }, { rotation: 250, duration: 0.75, ease: 'power2.inOut' }, 15.36)
+    .from('.hl', { x: -W * 0.75, duration: 0.55, ease: 'power3.out' }, 15.55)
+    .from('.hr', { x: W * 0.75, duration: 0.6, ease: 'power3.out' }, 15.6)
+    .from('.year', { y: -H * 0.5, duration: 0.3, ease: frames(5) }, 15.75)
+    .from('.album .about', { y: H * 0.5, duration: 0.3, ease: frames(5) }, 15.9);
+
+  // 6 → 8: parchment comes down, the record wakes as the sun
+  on('.end', 17.0); off('.album', 17.85);
+  T.set('.rec', { zIndex: 12 }, 17.0)
+    .fromTo('.sky', { y: -H - 90 }, { y: 0, duration: 0.75, ease: 'power2.inOut' }, 17.0)
+    .to('.rec', { ...recTo(A.ecl), duration: 0.8, ease: 'power2.inOut' }, 17.05)
+    .set('.e-sun', { autoAlpha: 1 }, 17.7)
+    .fromTo('.e-sun', { scale: 0, rotation: -80 }, { scale: 1, rotation: 0, duration: 0.45, ease: frames(8, 'back.out(1.4)') }, 17.7)
+    .set('.rec', { autoAlpha: 0 }, 18.14)
+    .from('.e1,.e2,.e3', { y: H * 0.7, duration: 0.3, stagger: 0.07, ease: frames(5) }, 17.65)
+    .from('.e4,.e5', { scale: 0, rotation: 90, duration: 0.2, stagger: 0.08, ease: frames(4) }, 17.95);
+
+  // the moon crosses, the light goes, and the name drops in
+  T.set(cv, { zIndex: 14 }, 18.2).set(E, { on: 1 }, 18.2)
+    .to(E, { off: 0, duration: 1.05, ease: 'power1.inOut' }, 18.2)
+    .to(E, { dark: 1, duration: 0.7, ease: 'power2.in' }, 18.55)
+    .to(E, { cor: 1, duration: 0.3 }, 19.1)
+    .to(E, { r: er * 1.22, duration: 0.9 }, 19.2)
+    .set('.e-sun', { autoAlpha: 0 }, 19.3);
+  on('.last', 19.35);
+  gsap.set('.stopdot', { opacity: 0 });
+  const tip = [-14, 9, -20, 16, -8, 22, -12];
+  $$('.word i:not(.stopdot)').forEach((el, i) => T.from(el, { y: -H * 0.75, rotation: tip[i], duration: 0.26, ease: frames(5, 'power2.in') }, 19.4 + i * 0.075));
+  // the disc ends as the full stop
+  T.to(E, { cor: 0, duration: 0.45 }, 20.15)
+    .to(E, { x: A.stop.x, y: A.stop.y, r: A.stop.w / 2 / 1.018, duration: 0.6, ease: 'power3.inOut' }, 20.1)
+    .to(E, { dot: 1, duration: 0.3 }, 20.35)
+    .from('.links a', { y: H * 0.4, duration: 0.25, stagger: 0.08, ease: frames(5) }, 20.4);
+
   // the header follows whatever paper is under it
   const bar = (t: number, inv: number) => T.to('.bar', { color: inv ? '#f1e6d0' : '#231b12', duration: 0.06 }, t).to('.mark img', { filter: `invert(${inv})`, duration: 0.06 }, t);
   gsap.set('.mark img', { filter: 'invert(0)' });
-  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1);
+  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(18.95, 1);
 
   // film runs only while it can be seen; it starts during the still moment on the dictionary page,
   // because waking the video decoder costs a few frames
@@ -182,20 +269,53 @@ stage.addEventListener('scroll', () => { stage.scrollTop = 0; });
 
 // posters, full size
 const viewer = $<HTMLDialogElement>('.viewer'), loose = $$<HTMLButtonElement>('.loose');
-let current = 0;
+type Pic = { full: string; name: string; alt: string };
+const myrea: Pic[] = loose.map(b => ({ full: b.dataset.full!, name: b.dataset.name!, alt: b.querySelector('img')!.alt }));
+let current = 0, set = myrea;
 const show = (i: number) => {
-  current = (i + loose.length) % loose.length;
-  const b = loose[current], im = viewer.querySelector('img')!;
-  im.src = b.dataset.full!; im.alt = b.querySelector('img')!.alt;
-  viewer.querySelector('p')!.textContent = b.dataset.name!;
+  current = (i + set.length) % set.length;
+  const b = set[current], im = viewer.querySelector('img')!;
+  im.src = b.full; im.alt = b.alt;
+  viewer.querySelector('p')!.textContent = b.name;
 };
-loose.forEach((b, i) => b.addEventListener('click', () => { show(i); viewer.showModal(); }));
+loose.forEach((b, i) => b.addEventListener('click', () => { set = myrea; show(i); viewer.showModal(); }));
+$$('.open').forEach(b => b.addEventListener('click', () => { set = JSON.parse(b.dataset.set!); show(0); viewer.showModal(); }));
 viewer.addEventListener('click', e => {
   const t = e.target as HTMLElement;
   if (t === viewer || 'close' in t.dataset) viewer.close();
   else if (t.dataset.step) show(current + Number(t.dataset.step));
 });
 viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(current - 1); if (e.key === 'ArrowRight') show(current + 1); });
+
+// the planet leans towards the pointer
+if (matchMedia('(pointer:fine)').matches) {
+  const lx = gsap.quickTo(lean, 'x', { duration: 0.9, ease: 'power2.out', onUpdate: paint }), ly = gsap.quickTo(lean, 'y', { duration: 0.9, ease: 'power2.out' });
+  addEventListener('pointermove', e => { if (S.back > 0 && !S.done) { lx((e.clientX / innerWidth - 0.5) * 2); ly((e.clientY / innerHeight - 0.5) * 2); } }, { passive: true });
+}
+
+// spin the record: drag it, let go, and it runs on for a while
+const rec = $('.rec'), spin = { a: 0, v: 0 };
+let grip = 0, held = false;
+const turn = () => rec.style.setProperty('--spin', spin.a + 'deg');
+const angle = (e: PointerEvent) => { const b = rec.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 57.2958; };
+rec.addEventListener('pointerdown', e => { held = true; grip = angle(e); spin.v = 0; gsap.killTweensOf(spin); rec.setPointerCapture(e.pointerId); });
+rec.addEventListener('pointermove', e => { if (!held) return; const a = angle(e), d = ((a - grip + 540) % 360) - 180; grip = a; spin.a += d; spin.v = spin.v * 0.6 + d * 0.4; turn(); });
+const drop = () => { if (!held) return; held = false; gsap.to(spin, { a: spin.a + spin.v * 45, duration: 2.6, ease: 'power3.out', onUpdate: turn }); };
+rec.addEventListener('pointerup', drop); rec.addEventListener('pointercancel', drop);
+
+// planet pictures, or a plain glow when they are not there
+const glow = (a: string, b: string, x: number, y: number, r: number) => {
+  const c = document.createElement('canvas'); c.width = 480; c.height = 600;
+  const k = c.getContext('2d')!, g = k.createRadialGradient(x, y, r * 0.2, x, y, r * 1.12);
+  k.fillStyle = '#19181a'; k.fillRect(0, 0, 480, 600); g.addColorStop(0, a); g.addColorStop(0.85, b); g.addColorStop(1, '#19181a');
+  k.fillStyle = g; k.beginPath(); k.arc(x, y, r * 1.12, 0, 7); k.fill(); return c;
+};
+if (gl) {
+  const g = gl, plain = [glow('#7a7bff', '#ff2f90', 80, 488, 164), glow('#f4e6a8', '#a06bf0', 24, 288, 225)];
+  g.planets(plain[0], plain[1]);
+  Promise.all([document.body.dataset.p1, document.body.dataset.p2].map(async (src, i) => { if (!src) return plain[i]; const im = new Image(); im.src = src; await im.decode(); return im; }))
+    .then(([a, b]) => { g.planets(a, b); last = ''; paint(); }).catch(() => {});
+}
 
 document.fonts.ready.then(() => {
   build();

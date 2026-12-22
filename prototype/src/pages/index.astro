@@ -4,6 +4,7 @@ import '@fontsource/old-standard-tt/latin-ext-400.css';
 import '@fontsource/old-standard-tt/latin-400-italic.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/inter-tight/wght-italic.css';
 import '../styles.css';
 import { dial, sun, cloud, star, sprig, scrap, tornEdge } from '../lib/art';
 
@@ -25,6 +26,13 @@ const posters = [
   { id: 'menu', name: 'The menu', alt: 'The Myréa Café menu: coffee, cocktails, sweets and desserts' },
   { id: 'p04', name: 'Bag, box and card', alt: 'Myréa Café paper bag, pastry box and card beside two coffees' },
 ];
+// Yume and 2006 pictures are kept out of the repo (see README). Without them the scenes still run, with less in them.
+const held = import.meta.glob('../../placeholder/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const hold = (n: string): string | undefined => held[`../../placeholder/${n}.webp`];
+const yumeSet = [['yume-1', 'Yume: living on dreams'], ['yume-2', 'Yume: connect, grow, collaborate, earn'], ['yume-3', 'Yume: type poster']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', poster by Spotlipse' }] : []);
+const albumSet = [['2006-1', '2006, hands'], ['2006-2', '2006, gold record']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', album cover concept by Spotlipse' }] : []);
+// the wordmark, cut into its pieces: left edge and width in the 786 px wide logo
+const letters = [[2, 81, 'news'], [86, 270, 'cafe'], [357, 45, 'blue'], [404, 47, 'gold'], [456, 118, 'night'], [578, 81, 'yume'], [662, 96, 'clay']] as const;
 const edge = tornEdge(2400, 60, 21);
 const scraps = {
   olive: scrap(300, 190, 3, 6),
@@ -44,7 +52,7 @@ const scraps = {
   <meta name="description" content="Spotlipse is a creative studio in Tirana. It makes brands, films and 3D." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf9c34'/%3E%3Ccircle cx='40' cy='26' r='24' fill='%232f271c'/%3E%3C/svg%3E" />
 </head>
-<body>
+<body style={`--logo:url(${logo});--m-cafe:url(${pic("p04-t")});--m-night:url(${night})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="a-dial" viewBox="-500 -500 1000 1000"><Fragment set:html={dial()} /></symbol>
   <symbol id="a-sun" viewBox="-360 -360 720 720"><Fragment set:html={sun()} /></symbol>
@@ -60,6 +68,8 @@ const scraps = {
   <nav aria-label="Main">
     <a href="#myrea">Myréa</a>
     <a href="#tirana">Tirana</a>
+    <a class="wide" href="#yume">Yume</a>
+    <a class="wide" href="#album">2006</a>
     <a href="mailto:spotlipse@gmail.com">Email us</a>
   </nav>
 </header>
@@ -70,6 +80,9 @@ const scraps = {
   <i class="stop" id="myrea" data-at="3.85" style="--at:3.85"></i>
   <i class="stop" id="posters" data-at="5.75" style="--at:5.75"></i>
   <i class="stop" id="tirana" data-at="7.75" style="--at:7.75"></i>
+  <i class="stop" id="yume" data-at="11.75" style="--at:11.75"></i>
+  <i class="stop" id="album" data-at="16.5" style="--at:16.5"></i>
+  <i class="stop" id="contact" data-at="21" style="--at:21"></i>
 
   <div class="stage">
     <section class="scene collage" data-stop="top">
@@ -144,6 +157,46 @@ const scraps = {
       </div>
     </section>
 
+    <section class="scene yume" data-stop="yume">
+      <div class="still" aria-hidden="true">{yumeSet.map(p => <img class="print" src={p.full} width="1200" height="1500" alt="" loading="lazy" />)}</div>
+      <p class="dream one" aria-hidden="true"><span>yume.</span><span>living on</span><span>dreams</span></p>
+      <p class="dream two" aria-hidden="true"><span>connect</span><span>grow</span><span>collaborate</span><span>earn</span></p>
+      <div class="about">
+        <h2 class="sr">Yume</h2>
+        <p>Posters for Yume, an app that connects students, creators and freelancers with career opportunities.</p>
+        {yumeSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(yumeSet)}>See the posters</button>}
+      </div>
+      <div class="wall" aria-hidden="true">{Array.from({ length: 11 }, () => <p>YUME! YUME! YUME! YUME! YUME! YUME! YUME! YUME!</p>)}</div>
+    </section>
+
+    <section class="scene album" data-stop="album">
+      <div class="frame"></div>
+      <div class="hands" aria-hidden="true">{hold('hand-l') && <><img class="hl" src={hold('hand-l')} width="1440" height="759" alt="" /><img class="hr" src={hold('hand-r')} width="1440" height="759" alt="" /></>}</div>
+      <i class="a-rec"></i>
+      <div class="still" aria-hidden="true">{albumSet.map(p => <img class="print" src={p.full} width="1200" height="1200" alt="" loading="lazy" />)}</div>
+      <h2 class="year">{hold('title') ? <img src={hold('title')} width="886" height="326" alt="2006" /> : '2006'}</h2>
+      <div class="about">
+        <p>Two cover concepts for one album: engraved hands, and a gold record.</p>
+        {albumSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(albumSet)}>See the covers</button>}
+      </div>
+    </section>
+    <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}</div>
+
+    <section class="scene end" data-stop="contact">
+      <div class="sky" aria-hidden="true">
+        <div class="paper"></div>
+        <svg class="edge down" viewBox="0 0 2400 60" preserveAspectRatio="xMidYMax slice"><path fill="#f1e2bb" d={edge.under} /><path fill="#e0ba7f" d={edge.face} /></svg>
+        <svg class="piece e1"><use href="#a-cloud1" /></svg><svg class="piece e2"><use href="#a-cloud2" /></svg><svg class="piece e3"><use href="#a-cloud3" /></svg>
+        <svg class="piece e4"><use href="#a-star" /></svg><svg class="piece e5"><use href="#a-star" /></svg>
+      </div>
+      <i class="a-ecl"></i>
+    </section>
+    <svg class="e-sun" aria-hidden="true"><use href="#a-sun" /></svg>
+    <section class="last" data-stop="contact">
+      <h2 class="word"><span class="sr">spotlipse.</span>{letters.map(([x, w, m]) => <i class={`m-${m}`} style={`left:${x / 7.86}%;width:${w / 7.86}%;--ms:${78600 / w}%;--mp:${(x / (786 - w)) * 100}%`} aria-hidden="true"></i>)}<i class="stopdot" aria-hidden="true"></i></h2>
+      <p class="links"><a href="mailto:spotlipse@gmail.com">spotlipse@gmail.com</a><a href="https://www.instagram.com/spotlipse/">Instagram</a></p>
+    </section>
+
     <div class="disc" aria-hidden="true">
       <svg class="d-dial"><use href="#a-dial" /></svg>
       <svg class="d-sun"><use href="#a-sun" /></svg>
@@ -154,7 +207,7 @@ const scraps = {
   </div>
 </main>
 
-<dialog class="viewer" aria-label="Myréa Café poster">
+<dialog class="viewer" aria-label="Poster">
   <img alt="" />
   <div class="tools"><p></p><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next</button><button type="button" data-close>Close</button></div>
 </dialog>
