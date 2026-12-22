@@ -1,0 +1,216 @@
+---
+import '@fontsource/old-standard-tt/latin-400.css';
+import '@fontsource/old-standard-tt/latin-ext-400.css';
+import '@fontsource/old-standard-tt/latin-400-italic.css';
+import '@fontsource/bowlby-one/latin-400.css';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/inter-tight/wght-italic.css';
+import '../styles.css';
+import { dial, sun, cloud, star, sprig, scrap, tornEdge } from '../lib/art';
+
+import logo from '../../../media/logo.png?url';
+import film from '../../../media/myrea-1080.mp4?url';
+import filmPoster from '../../../media/myrea.jpg?url';
+import day from '../../../media/tirana-day.jpg?url';
+import night from '../../../media/tirana-night.jpg?url';
+
+const imgs = import.meta.glob('../../../media/myrea/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const pic = (n: string) => imgs[`../../../media/myrea/${n}.jpg`];
+
+const posters = [
+  { id: 'p01', name: 'Title poster', alt: 'Title poster: Myréa Café, coffee branding concept, by Spotlipse' },
+  { id: 'p03', name: 'Cups, hot and iced', alt: 'Myréa Café cups, hot and iced, on a marble table' },
+  { id: 'p06', name: 'Type poster', alt: 'Typographic poster on deep green, inviting people in for an espresso at Myréa' },
+  { id: 'p05', name: 'The café', alt: 'The Myréa Café interior, built around an old olive tree' },
+  { id: 'p02', name: 'The logo', alt: 'The Myréa Café logo: an olive branch over the name' },
+  { id: 'menu', name: 'The menu', alt: 'The Myréa Café menu: coffee, cocktails, sweets and desserts' },
+  { id: 'p04', name: 'Bag, box and card', alt: 'Myréa Café paper bag, pastry box and card beside two coffees' },
+];
+// Yume and 2006 pictures are kept out of the repo (see README). Without them the scenes still run, with less in them.
+const held = import.meta.glob('../../placeholder/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const hold = (n: string): string | undefined => held[`../../placeholder/${n}.webp`];
+const yumeSet = [['yume-1', 'Yume: living on dreams'], ['yume-2', 'Yume: connect, grow, collaborate, earn'], ['yume-3', 'Yume: type poster']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', poster by Spotlipse' }] : []);
+const albumSet = [['2006-1', '2006, hands'], ['2006-2', '2006, gold record']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', album cover concept by Spotlipse' }] : []);
+// the wordmark, cut into its pieces: left edge and width in the 786 px wide logo
+const letters = [[2, 81, 'news'], [86, 270, 'cafe'], [357, 45, 'blue'], [404, 47, 'gold'], [456, 118, 'night'], [578, 81, 'yume'], [662, 96, 'clay']] as const;
+const edge = tornEdge(2400, 60, 21);
+const scraps = {
+  olive: scrap(300, 190, 3, 6),
+  sage: scrap(520, 330, 8, 7),
+  clay: scrap(420, 180, 14, 6),
+  news: scrap(420, 300, 5, 6),
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#e0ba7f" />
+  <title>Spotlipse, creative studio in Tirana</title>
+  <meta name="description" content="Spotlipse is a creative studio in Tirana. It makes brands, films and 3D." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf9c34'/%3E%3Ccircle cx='40' cy='26' r='24' fill='%232f271c'/%3E%3C/svg%3E" />
+</head>
+<body style={`--logo:url(${logo});--m-cafe:url(${pic("p04-t")});--m-night:url(${night})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="a-dial" viewBox="-500 -500 1000 1000"><Fragment set:html={dial()} /></symbol>
+  <symbol id="a-sun" viewBox="-360 -360 720 720"><Fragment set:html={sun()} /></symbol>
+  <symbol id="a-seal" viewBox="-500 -500 1000 1000"><Fragment set:html={sprig()} /></symbol>
+  <symbol id="a-star" viewBox="-100 -100 200 200"><Fragment set:html={star()} /></symbol>
+  <symbol id="a-cloud1" viewBox="0 0 600 364"><Fragment set:html={cloud(4, '#5d8583', '#27403f')} /></symbol>
+  <symbol id="a-cloud2" viewBox="0 0 600 364"><Fragment set:html={cloud(9, '#8fa595', '#33504b')} /></symbol>
+  <symbol id="a-cloud3" viewBox="0 0 600 364"><Fragment set:html={cloud(17, '#d98f58', '#6b3a1e')} /></symbol>
+</svg>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Spotlipse, back to the start"><img src={logo} width="786" height="189" alt="spotlipse." /></a>
+  <nav aria-label="Main">
+    <a href="#myrea">Myréa</a>
+    <a href="#tirana">Tirana</a>
+    <a class="wide" href="#yume">Yume</a>
+    <a class="wide" href="#album">2006</a>
+    <a href="mailto:spotlipse@gmail.com">Email us</a>
+  </nav>
+</header>
+
+<main id="theatre">
+  <i class="stop" id="top" data-at="0" style="--at:0"></i>
+  <i class="stop" id="dictionary" data-at="1.75" style="--at:1.75"></i>
+  <i class="stop" id="myrea" data-at="3.85" style="--at:3.85"></i>
+  <i class="stop" id="posters" data-at="5.75" style="--at:5.75"></i>
+  <i class="stop" id="tirana" data-at="7.75" style="--at:7.75"></i>
+  <i class="stop" id="yume" data-at="11.75" style="--at:11.75"></i>
+  <i class="stop" id="album" data-at="16.5" style="--at:16.5"></i>
+  <i class="stop" id="contact" data-at="21" style="--at:21"></i>
+
+  <div class="stage">
+    <section class="scene collage" data-stop="top">
+      <div class="paper"></div>
+      <svg class="piece s-sage" viewBox="0 0 520 330" aria-hidden="true"><path class="u" d={scraps.sage.under} /><path fill="#c3c49b" d={scraps.sage.face} /></svg>
+      <svg class="piece s-olive" viewBox="0 0 300 190" aria-hidden="true"><path class="u" d={scraps.olive.under} /><path fill="#7a6332" d={scraps.olive.face} /><path d="M6 118 112 70 130 106 24 154Z" fill="#dcb365" opacity=".9" /></svg>
+      <svg class="piece s-clay" viewBox="0 0 420 180" aria-hidden="true"><path class="u" d={scraps.clay.under} /><path fill="#d47f4d" d={scraps.clay.face} /></svg>
+      <div class="a-dial" aria-hidden="true"><svg class="static-disc"><use href="#a-dial" /></svg><svg class="static-disc sunny"><use href="#a-sun" /></svg></div>
+      <svg class="piece s-news" viewBox="0 0 420 300" aria-hidden="true">
+        <path class="u" d={scraps.news.under} /><path fill="#eedcb0" d={scraps.news.face} />
+        <g class="newsprint"><text x="30" y="66">an idea turned into a per</text><text x="22" y="102">pective, a perspective tu</text><text x="28" y="138">ned into an identity. The</text><text x="20" y="174">place where ordinary con</text><text x="30" y="210">cepts become distinctive</text><text x="24" y="246">This is where it starts. Sp</text></g>
+      </svg>
+      <svg class="piece c3" aria-hidden="true"><use href="#a-cloud3" /></svg>
+      <svg class="piece c2" aria-hidden="true"><use href="#a-cloud2" /></svg>
+      <svg class="piece c1" aria-hidden="true"><use href="#a-cloud1" /></svg>
+      <svg class="piece st1" aria-hidden="true"><use href="#a-star" /></svg>
+      <svg class="piece st2" aria-hidden="true"><use href="#a-star" /></svg>
+      <svg class="piece st3" aria-hidden="true"><use href="#a-star" /></svg>
+      <div class="lead">
+        <h1>Spotlipse makes brands, films and 3D in Tirana.</h1>
+        <a class="cta" href="#myrea">See the work</a>
+      </div>
+    </section>
+
+    <section class="scene dict" data-stop="dictionary">
+      <svg class="edge" viewBox="0 0 2400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ddd5bf" d={edge.under} /><path fill="#22333b" d={edge.face} /></svg>
+      <div class="sheet">
+        <p class="folio"><span>spotlipse dictionary</span><span>001</span></p>
+        <div class="entry">
+          <h2>Spotlipse</h2>
+          <p class="ipa"><span>/ˈspɒt</span><span class="a-dot">.</span><span>lɪps/</span> <em>noun</em></p>
+        </div>
+        <ol class="senses">
+          <li><h3>Design</h3><p>Screens, posters and campaigns with one clear idea behind them.</p></li>
+          <li><h3>Production</h3><p>Film, motion and 3D, from a café ad to a whole city.</p></li>
+          <li><h3>Branding</h3><p>Identities people remember, from the logo to every place it lives.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="scene myrea" data-stop="myrea">
+      <div class="paper"></div>
+      <div class="pan">
+        <div class="table one">
+          <div class="about">
+            <h2>Myréa Café</h2>
+            <p>An identity for a café with a taste of the Aegean: an olive-branch logo, cream and deep green, cups, packaging and a menu, carried through a poster series and a promotional ad concept.</p>
+          </div>
+          <figure class="print film"><video src={film} poster={filmPoster} muted loop playsinline preload="none" aria-label="Myréa Café, promotional ad concept"></video><button class="play" type="button">Play film</button></figure>
+          <figure class="print pack"><img src={pic('p04')} width="1080" height="1350" alt="Myréa Café paper bag, pastry box and card beside two coffees" /><i class="a-seal"></i></figure>
+        </div>
+        <div class="table two" data-stop="posters">
+          {posters.map((p, i) => (
+            <button class={`print loose l${i}`} type="button" data-full={pic(p.id)} data-name={p.name}>
+              <img src={pic(p.id + '-t')} width={p.id === 'menu' ? 695 : 720} height="900" alt={p.alt} loading="lazy" />
+              {p.id === 'p04' && <i class="a-seal2"></i>}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scene tirana" data-stop="tirana">
+      <i class="a-high"></i><i class="a-low"></i>
+      <figure class="print city">
+        <img src={day} width="720" height="1280" alt="3D model of Tirana at golden hour" />
+        <img class="night" src={night} width="720" height="1280" alt="The same view of Tirana at night, windows lit" />
+      </figure>
+      <div class="about">
+        <h2>Tirana in 3D</h2>
+        <p>A cinematic model of the city, built in Blender with its landmarks, from the Clock Tower to the Pyramid, and lit for golden hour and for night.</p>
+      </div>
+    </section>
+
+    <section class="scene yume" data-stop="yume">
+      <div class="still" aria-hidden="true">{yumeSet.map(p => <img class="print" src={p.full} width="1200" height="1500" alt="" loading="lazy" />)}</div>
+      <p class="dream one" aria-hidden="true"><span>yume.</span><span>living on</span><span>dreams</span></p>
+      <p class="dream two" aria-hidden="true"><span>connect</span><span>grow</span><span>collaborate</span><span>earn</span></p>
+      <div class="about">
+        <h2 class="sr">Yume</h2>
+        <p>Posters for Yume, an app that connects students, creators and freelancers with career opportunities.</p>
+        {yumeSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(yumeSet)}>See the posters</button>}
+      </div>
+      <div class="wall" aria-hidden="true">{Array.from({ length: 11 }, () => <p>YUME! YUME! YUME! YUME! YUME! YUME! YUME! YUME!</p>)}</div>
+    </section>
+
+    <section class="scene album" data-stop="album">
+      <div class="frame"></div>
+      <div class="hands" aria-hidden="true">{hold('hand-l') && <><img class="hl" src={hold('hand-l')} width="1440" height="759" alt="" /><img class="hr" src={hold('hand-r')} width="1440" height="759" alt="" /></>}</div>
+      <i class="a-rec"></i>
+      <div class="still" aria-hidden="true">{albumSet.map(p => <img class="print" src={p.full} width="1200" height="1200" alt="" loading="lazy" />)}</div>
+      <h2 class="year">{hold('title') ? <img src={hold('title')} width="886" height="326" alt="2006" /> : '2006'}</h2>
+      <div class="about">
+        <p>Two cover concepts for one album: engraved hands, and a gold record.</p>
+        {albumSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(albumSet)}>See the covers</button>}
+      </div>
+    </section>
+    <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}</div>
+
+    <section class="scene end" data-stop="contact">
+      <div class="sky" aria-hidden="true">
+        <div class="paper"></div>
+        <svg class="edge down" viewBox="0 0 2400 60" preserveAspectRatio="xMidYMax slice"><path fill="#f1e2bb" d={edge.under} /><path fill="#e0ba7f" d={edge.face} /></svg>
+        <svg class="piece e1"><use href="#a-cloud1" /></svg><svg class="piece e2"><use href="#a-cloud2" /></svg><svg class="piece e3"><use href="#a-cloud3" /></svg>
+        <svg class="piece e4"><use href="#a-star" /></svg><svg class="piece e5"><use href="#a-star" /></svg>
+      </div>
+      <i class="a-ecl"></i>
+    </section>
+    <svg class="e-sun" aria-hidden="true"><use href="#a-sun" /></svg>
+    <section class="last" data-stop="contact">
+      <h2 class="word"><span class="sr">spotlipse.</span>{letters.map(([x, w, m]) => <i class={`m-${m}`} style={`left:${x / 7.86}%;width:${w / 7.86}%;--ms:${78600 / w}%;--mp:${(x / (786 - w)) * 100}%`} aria-hidden="true"></i>)}<i class="stopdot" aria-hidden="true"></i></h2>
+      <p class="links"><a href="mailto:spotlipse@gmail.com">spotlipse@gmail.com</a><a href="https://www.instagram.com/spotlipse/">Instagram</a></p>
+    </section>
+
+    <div class="disc" aria-hidden="true">
+      <svg class="d-dial"><use href="#a-dial" /></svg>
+      <svg class="d-sun"><use href="#a-sun" /></svg>
+      <svg class="d-seal"><use href="#a-seal" /></svg>
+      <i class="d-dot"></i>
+    </div>
+    <canvas class="gl" aria-hidden="true"></canvas>
+  </div>
+</main>
+
+<dialog class="viewer" aria-label="Poster">
+  <img alt="" />
+  <div class="tools"><p></p><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next</button><button type="button" data-close>Close</button></div>
+</dialog>
+<script>import '../scripts/main.ts';</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+
+# client and Instagram images, kept out of the public repo
+placeholder/
