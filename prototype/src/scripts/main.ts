@@ -1,6 +1,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createPaper } from './gl';
+import { motionBlur, type Moving } from './blur';
+import { effects, prepare } from './warm';
 import { grain, creases, snapshot, leaves, skyline } from './textures';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,9 +19,6 @@ paper('--grain', tile);
 paper('--creases', creases());
 root.style.setProperty('--len', String(LEN));
 
-/** Eased, but held on a few frames, like paper moved by hand. */
-const frames = (n: number, ease = 'power3.out') => { const e = gsap.parseEase(ease); return (t: number) => (t >= 1 ? 1 : e(Math.floor(t * n) / n)); };
-
 const cv = $<HTMLCanvasElement>('.gl'), stage = $('.stage'), disc = $('.disc'), sheet = $('.sheet'), film = $<HTMLVideoElement>('.film video');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let gl: ReturnType<typeof createPaper> = null;
@@ -27,23 +26,32 @@ try { gl = createPaper(cv); } catch (e) { console.warn('Paper effects unavailabl
 
 let master: gsap.core.Timeline | null = null, intro: gsap.core.Timeline | null = null, introDone = false;
 const S = { rip: 0, leaf: 0, city: 0, night: 0, drift: 0, blur: 0, gather: 0, back: 0, second: 0, lines: 0, done: 0 };
-const E = { x: 0, y: 0, r: 1, off: 2.6, dark: 0, cor: 0, dot: 0, on: 0 };
+const E = { x: 0, y: 0, r: 1, off: 2.6, dark: 0, cor: 0, lit: 1, on: 0 };
 const lean = { x: 0, y: 0 };
 let last = '';
+const blur = motionBlur(), was = { t: 0, gather: 0, off: 2.6, frame: -1 };
+const clamp = gsap.utils.clamp;
+let rush = 0, smear = 0;
 const nightPic = $('.city .night');
 
 function paint() {
   if (!gl || !root.classList.contains('staged')) return;
-  const key = [S.rip, S.leaf, S.city, S.night, S.drift, S.blur, S.gather, S.back, S.second, S.lines, S.done, lean.x, lean.y, E.x, E.y, E.r, E.off, E.dark, E.cor, E.dot, E.on].map(n => n.toFixed(4)).join();
+  // how far the lights and the moon travel while the shutter is open; worked out once per frame
+  if (gsap.ticker.frame !== was.frame) {
+    const t = master ? master.progress() * LEN : 0, cut = Math.abs(t - was.t) > 0.8, open = 1 / 38 / Math.max(gsap.ticker.deltaRatio(60) / 60, 1 / 240);
+    rush = cut ? 0 : clamp(-0.09, 0.09, (S.gather - was.gather) * open); smear = cut ? 0 : clamp(-0.4, 0.4, (E.off - was.off) * open);
+    Object.assign(was, { t, gather: S.gather, off: E.off, frame: gsap.ticker.frame });
+  }
+  const key = [rush, smear, S.rip, S.leaf, S.city, S.night, S.drift, S.blur, S.gather, S.back, S.second, S.lines, S.done, lean.x, lean.y, E.x, E.y, E.r, E.off, E.dark, E.cor, E.lit, E.on].map(n => n.toFixed(4)).join();
   if (key === last) return;
   last = key;
   const ripping = S.rip > 0 && S.rip < 1, city = S.leaf > 0 && !S.done, dream = S.blur > 0 && !S.done;
   cv.style.visibility = ripping || city || E.on ? 'visible' : 'hidden';
-  if (E.on) gl.eclipse(E.x, E.y, E.r, E.off, E.dark, E.cor, E.dot);
+  if (E.on) gl.eclipse(E.x, E.y, E.r, E.off, E.dark, E.cor, E.lit, -smear);
   else if (ripping) gl.rip(S.rip);
   else if (city) {
     if (S.back < 1) gl.skyline(S.city, S.leaf, S.night, S.drift);
-    if (dream) gl.dream(S, [lean.x, lean.y], S.back >= 1);
+    if (dream) gl.dream(S, [lean.x, lean.y], S.back >= 1, rush);
   }
   nightPic.style.opacity = String(gsap.utils.clamp(0, 1, S.night * 1.15 - 0.1));
 }
@@ -53,9 +61,29 @@ const place = (sel: string) => {
   return { x: b.left + b.width / 2 - s.left, y: b.top + b.height / 2 - s.top, w: el.offsetWidth };
 };
 
+// once, after the opening: get the canvas, the effects and the later scenes ready while nothing moves
+let warmed = false;
+function warm() {
+  if (warmed || !root.classList.contains('staged')) return;
+  warmed = true;
+  let ready = false;
+  Promise.all($$<HTMLImageElement>('.stage img').map(im => { im.loading = 'eager'; return im.decode().catch(() => {}); })).then(() => { ready = true; });
+  prepare([
+    () => { if (cv.style.visibility !== 'visible') cv.style.visibility = 'visible'; return () => { last = ''; paint(); }; },
+    ...(blur.on() ? effects(film) : []),
+    // paint the later scenes once, too faint to see: otherwise that work lands on the frame in which each one appears
+    () => {
+      if (!ready) return null;
+      const scenes = $$('.yume,.album,.end').filter(el => el.style.opacity === '0');
+      scenes.forEach(el => { el.style.opacity = '0.001'; });
+      return () => scenes.forEach(el => { if (el.style.opacity === '0.001') el.style.opacity = '0'; });
+    },
+  ]);
+}
+
 function build() {
   const at = master?.scrollTrigger ? master.progress() : 0;
-  master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
+  blur.clear(); master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
   nightPic.style.opacity = '';
   gsap.set('.disc,.disc>*,.tirana,.yume,.album,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
   const staged = !!gl && !calm.matches && innerHeight >= 460;
@@ -64,7 +92,7 @@ function build() {
 
   const W = stage.clientWidth, H = stage.clientHeight, k = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.5);
   // measure everything at rest, before anything moves
-  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), ecl: place('.a-ecl'), stop: place('.stopdot') };
+  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), ecl: place('.a-ecl') };
   A.seal2.y -= H; // the second table sits one screen lower until the camera pans down
   gl.size(W, H, k);
   gl.sheet(snapshot(sheet, W, H, k, tile));
@@ -74,7 +102,7 @@ function build() {
   const wide = W > H, h1 = wide ? H * 1.45 : W * 1.69, h2 = wide ? H * 1.15 : W * 1.65, y2 = wide ? H * 0.5 : H * 0.87;
   const G = { b1: [-8, H * 1.1 - h1, h1 * 0.8, h1], b2: [-8, y2 - h2 * 0.48, h2 * 0.8, h2], c1: [h1 * 0.133, H * 1.1 - h1 * 0.187, h1 * 0.274, 0], c2: [h2 * 0.04 - 8, y2, h2 * 0.374, 0] };
   gl.worlds(G);
-  gl.dream({ blur: 1, gather: 0.5, back: 1, second: 0.5, lines: 0.5 }, [0, 0], true); gl.eclipse(W / 2, H / 2, 100, 1, 0.5, 0.5, 0); gl.clear();
+  gl.dream({ blur: 1, gather: 0.5, back: 1, second: 0.5, lines: 0.5 }, [0, 0], true); gl.eclipse(W / 2, H / 2, 100, 1, 0.5, 0.5, 1); gl.clear();
   root.style.setProperty('--disc', A.dial.w + 'px');
   const D = A.dial.w, sunScale = 720 / 1000, to = (p: { x: number; y: number; w: number }, grow = 1) => ({ x: p.x, y: p.y, scale: (p.w / D) * grow });
   last = '';
@@ -91,7 +119,7 @@ function build() {
   gsap.set('.rec', { x: G.c2[0], y: G.c2[1], scale: 1, autoAlpha: 0, zIndex: 9 });
   const er = A.ecl.w / 2;
   gsap.set('.e-sun', { x: A.ecl.x, y: A.ecl.y, width: er * face, height: er * face, margin: -er * face / 2, autoAlpha: 0 });
-  Object.assign(E, { x: A.ecl.x, y: A.ecl.y, r: er, off: 2.6, dark: 0, cor: 0, dot: 0, on: 0 });
+  Object.assign(E, { x: A.ecl.x, y: A.ecl.y, r: er, off: 2.6, dark: 0, cor: 0, lit: 1, on: 0 });
   Object.assign(S, { blur: 0, gather: 0, back: 0, second: 0, lines: 0, done: 0 });
 
   const T = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
@@ -101,12 +129,12 @@ function build() {
   T.to('.d-dial', { rotation: 70, duration: 1.3 }, 0)
     .to('.lead', { yPercent: -16, duration: 1.4 }, 0.15)
     .fromTo('.dict', { y: H + 90 }, { y: 0, duration: 1.05, ease: 'power2.inOut' }, 0.4)
-    .to('.d-sun', { scale: 0, rotation: -80, duration: 0.55, ease: frames(9, 'power2.in') }, 0.45)
+    .to('.d-sun', { scale: 0, rotation: -80, duration: 0.55, ease: 'power2.in' }, 0.45)
     .to(disc, { ...to(A.dot), duration: 0.95, ease: 'power3.inOut' }, 0.5)
     .to('.d-dot', { autoAlpha: 1, duration: 0.05 }, 1.33)
-    .set('.d-dial,.d-sun', { autoAlpha: 0 }, 1.4)
+    .set('.d-dial', { autoAlpha: 0 }, 1.4).set('.d-sun', { opacity: 0 }, 1.4) // the sun returns over the city: see-through keeps its drawing, hidden would throw it away; the same for the whole disc below
     .set('.collage', { autoAlpha: 0 }, 1.47)
-    .fromTo('.senses li', { x: () => W * 0.12, rotation: 2.5, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: 0.16, stagger: 0.09, ease: frames(4) }, 1.18);
+    .fromTo('.senses li', { x: () => W * 0.12, rotation: 2.5, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: 0.42, stagger: 0.08, ease: 'power3.out' }, 1.08);
 
   // 2 → 3: the page rips down the middle
   T.set('.dict', { autoAlpha: 0 }, 2.2)
@@ -118,28 +146,31 @@ function build() {
     .to('.d-seal', { rotation: 360, duration: 0.9, ease: 'power1.out' }, 2.62)
     .fromTo('.film', { rotation: -5, y: H * 0.07 }, { rotation: -1.2, y: 0, duration: 1.1, ease: 'power2.out' }, 2.45)
     .fromTo('.pack', { rotation: 2.4 }, { rotation: 2.4, duration: 0.1 }, 2.45)
-    .set(disc, { autoAlpha: 0, zIndex: 6 }, 3.66); // the printed seal takes over
+    .set(disc, { opacity: 0, zIndex: 6 }, 3.66); // the printed seal takes over
 
   // the table: pan down, then the posters land one by one
   const from = [[-1.1, 0.2, -30], [-0.4, 1.2, 22], [0.4, 1.2, -26], [1.1, 0.2, 32], [-1.1, 0.4, 26], [1.1, 0.4, -24], [0, 1.2, 20]];
   T.to('.pan', { y: -H, duration: 0.85, ease: 'power1.inOut' }, 4.25);
-  $$('.loose').forEach((el, i) => T.from(el, { x: from[i][0] * W, y: from[i][1] * H, rotation: from[i][2], duration: 0.24, ease: frames(5) }, 4.72 + i * 0.12));
+  // they answer the pointer only while they lie still: a hover shadow on a flying print has to be redrawn every frame
+  $$('.loose').forEach((el, i) => T.set(el, { pointerEvents: 'none' }, 0.01)
+    .from(el, { x: from[i][0] * W, y: from[i][1] * H, rotation: from[i][2], duration: 0.5, ease: 'power3.out' }, 4.62 + i * 0.08)
+    .set(el, { pointerEvents: 'auto' }, 5.05 + i * 0.08).set(el, { pointerEvents: 'none' }, 6 + ((i * 3) % 7) * 0.055));
 
   // 3 → 4: leaf shadows harden into the city, and the seal rises as the sun
   T.to(S, { leaf: 1, duration: 0.7 }, 5.15)
     .to(S, { drift: 1, duration: LEN - 5.15 }, 5.15)
     .to(S, { city: 1, duration: 1.35 }, 6.05)
-    .set(disc, { x: A.seal2.x, y: A.seal2.y, scale: A.seal2.w / D, autoAlpha: 1 }, 5.95)
+    .set(disc, { x: A.seal2.x, y: A.seal2.y, scale: A.seal2.w / D, opacity: 1 }, 5.95)
     .to(disc, { x: A.high.x, duration: 1.15, ease: 'power1.inOut' }, 6.0)
     .to(disc, { y: A.high.y, scale: A.high.w / D / sunScale, duration: 1.15, ease: 'power2.inOut' }, 6.0)
-    .set('.d-sun', { autoAlpha: 1, scale: 0.2, rotation: -90 }, 6.1)
-    .to('.d-sun', { scale: sunScale, rotation: 0, duration: 0.6, ease: frames(9, 'back.out(1.5)') }, 6.3)
-    .to('.d-seal', { scale: 0, duration: 0.35, ease: frames(5, 'power2.in') }, 6.42)
+    .set('.d-sun', { opacity: 1, scale: 0.2, rotation: -90 }, 6.1)
+    .to('.d-sun', { scale: sunScale, rotation: 0, duration: 0.6, ease: 'back.out(1.5)' }, 6.3)
+    .to('.d-seal', { scale: 0, duration: 0.35, ease: 'power2.in' }, 6.42)
     .to('.myrea', { backgroundColor: '#e2a069', duration: 0.9 }, 6.15);
   $$('.loose').forEach((el, i) => T.to(el, { x: from[i][0] * W * 0.7, y: -H * (1.0 + (i % 3) * 0.2), rotation: from[i][2] * 1.2, duration: 0.6, ease: 'power2.in' }, 6.0 + ((i * 3) % 7) * 0.055));
   T.set('.tirana', { autoAlpha: 1 }, 6.8)
-    .fromTo('.city', { y: H * 1.15, rotation: 13 }, { y: 0, rotation: 2, duration: 0.6, ease: frames(9) }, 6.85)
-    .fromTo('.tirana .about>*', { x: -W * 0.7, rotation: -4 }, { x: 0, rotation: 0, duration: 0.42, stagger: 0.1, ease: frames(7) }, 6.9);
+    .fromTo('.city', { y: H * 1.15, rotation: 13 }, { y: 0, rotation: 2, duration: 0.72, ease: 'power3.out' }, 6.82)
+    .fromTo('.tirana .about>*', { x: -W * 0.7, rotation: -4 }, { x: 0, rotation: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out' }, 6.88);
 
   // golden hour to night
   T.to(S, { night: 1, duration: 1.5, ease: 'power1.inOut' }, 7.95)
@@ -160,12 +191,12 @@ function build() {
     .to(S, { back: 1, duration: 0.7 }, 10.15)
     .to(S, { gather: 1, duration: 1.05, ease: 'power1.inOut' }, 10.45);
   on('.yume', 11.1);
-  T.from('.dream.one span', { x: W * 0.8, duration: 0.3, stagger: 0.08, ease: frames(5) }, 11.15)
-    .from('.yume .about', { y: H * 0.6, duration: 0.35, ease: frames(6) }, 11.35);
+  T.from('.dream.one span', { x: W * 0.8, duration: 0.55, stagger: 0.07, ease: 'power3.out' }, 11.1)
+    .from('.yume .about', { y: H * 0.6, duration: 0.5, ease: 'power3.out' }, 11.22);
   // the type wall slams shut; behind it the planet changes
   $$('.wall p').forEach((el, i) => {
     const right = W * 1.1, left = -el.offsetWidth * 1.05, k = ((i * 4) % 11) * 0.028; // a row can be far wider than a phone
-    T.fromTo(el, { x: i % 2 ? right : left }, { x: 0, duration: 0.3, ease: frames(5) }, 12.3 + k).to(el, { x: i % 2 ? left : right, duration: 0.34, ease: 'power2.in' }, 13.05 + k);
+    T.fromTo(el, { x: i % 2 ? right : left }, { x: 0, duration: 0.42, ease: 'power3.out' }, 12.2 + k).to(el, { x: i % 2 ? left : right, duration: 0.46, ease: 'power2.in' }, 13.05 + k);
   });
   T.set(S, { second: 1 }, 12.95).set('.dream.one', { opacity: 0 }, 12.95).fromTo('.dream.two', { opacity: 0 }, { opacity: 1, duration: 0.001 }, 12.95);
 
@@ -175,16 +206,16 @@ function build() {
     .to('.yume .about', { x: W * 0.7, duration: 0.4, ease: 'power2.in' }, 14.4);
   off('.yume', 14.85);
   T.set('.rec', { autoAlpha: 1 }, 15.0)
-    .fromTo('.rec', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(51% at 50% 50%)', duration: 0.3, ease: 'power1.inOut' }, 15.0);
+    .fromTo('.rec', { scale: 0 }, { scale: 1, duration: 0.3, ease: 'power1.inOut', immediateRender: false }, 15.0);
   on('.album', 15.32);
   T.set(S, { done: 1 }, 15.33)
-    .fromTo('.frame', { scale: 1.35 }, { scale: 1, duration: 0.25, ease: frames(5) }, 15.36)
+    .fromTo('.frame', { scale: 1.35 }, { scale: 1, duration: 0.6, ease: 'power3.out' }, 15.34)
     .to('.rec', { ...recTo(A.rec), duration: 0.75, ease: 'power2.inOut' }, 15.36)
     .fromTo('.rec img', { rotation: 0 }, { rotation: 250, duration: 0.75, ease: 'power2.inOut' }, 15.36)
-    .from('.hl', { x: -W * 0.75, duration: 0.55, ease: 'power3.out' }, 15.55)
-    .from('.hr', { x: W * 0.75, duration: 0.6, ease: 'power3.out' }, 15.6)
-    .from('.year', { y: -H * 0.5, duration: 0.3, ease: frames(5) }, 15.75)
-    .from('.album .about', { y: H * 0.5, duration: 0.3, ease: frames(5) }, 15.9);
+    .from('.hl', { x: -W * 0.75, duration: 0.75, ease: 'power3.out' }, 15.5)
+    .from('.hr', { x: W * 0.75, duration: 0.8, ease: 'power3.out' }, 15.53)
+    .from('.year', { y: -H * 0.5, duration: 0.5, ease: 'power3.out' }, 15.68)
+    .from('.album .about', { y: H * 0.5, duration: 0.5, ease: 'power3.out' }, 15.78);
 
   // 6 → 8: parchment comes down, the record wakes as the sun
   on('.end', 17.0); off('.album', 17.85);
@@ -192,56 +223,63 @@ function build() {
     .fromTo('.sky', { y: -H - 90 }, { y: 0, duration: 0.75, ease: 'power2.inOut' }, 17.0)
     .to('.rec', { ...recTo(A.ecl), duration: 0.8, ease: 'power2.inOut' }, 17.05)
     .set('.e-sun', { autoAlpha: 1 }, 17.7)
-    .fromTo('.e-sun', { scale: 0, rotation: -80 }, { scale: 1, rotation: 0, duration: 0.45, ease: frames(8, 'back.out(1.4)') }, 17.7)
+    .fromTo('.e-sun', { scale: 0, rotation: -80 }, { scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(1.4)' }, 17.7)
     .set('.rec', { autoAlpha: 0 }, 18.14)
-    .from('.e1,.e2,.e3', { y: H * 0.7, duration: 0.3, stagger: 0.07, ease: frames(5) }, 17.65)
-    .from('.e4,.e5', { scale: 0, rotation: 90, duration: 0.2, stagger: 0.08, ease: frames(4) }, 17.95);
+    .from('.e1,.e2,.e3', { y: H * 0.7, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, 17.5)
+    .from('.e4,.e5', { scale: 0, rotation: 90, duration: 0.35, stagger: 0.06, ease: 'back.out(1.6)' }, 17.8);
 
-  // the moon crosses, the light goes, and the name drops in
+  // the moon crosses and the corona holds for a moment
   T.set(cv, { zIndex: 14 }, 18.2).set(E, { on: 1 }, 18.2)
     .to(E, { off: 0, duration: 1.05, ease: 'power1.inOut' }, 18.2)
     .to(E, { dark: 1, duration: 0.7, ease: 'power2.in' }, 18.55)
     .to(E, { cor: 1, duration: 0.3 }, 19.1)
-    .to(E, { r: er * 1.22, duration: 0.9 }, 19.2)
+    .to(E, { r: er * 1.16, duration: 0.9 }, 19.2)
     .set('.e-sun', { autoAlpha: 0 }, 19.3);
-  on('.last', 19.35);
-  gsap.set('.stopdot', { opacity: 0 });
-  const tip = [-14, 9, -20, 16, -8, 22, -12];
-  $$('.word i:not(.stopdot)').forEach((el, i) => T.from(el, { y: -H * 0.75, rotation: tip[i], duration: 0.26, ease: frames(5, 'power2.in') }, 19.4 + i * 0.075));
-  // the disc ends as the full stop
-  T.to(E, { cor: 0, duration: 0.45 }, 20.15)
-    .to(E, { x: A.stop.x, y: A.stop.y, r: A.stop.w / 2 / 1.018, duration: 0.6, ease: 'power3.inOut' }, 20.1)
-    .to(E, { dot: 1, duration: 0.3 }, 20.35)
-    .from('.links a', { y: H * 0.4, duration: 0.25, stagger: 0.08, ease: frames(5) }, 20.4);
+  // then the light goes out completely, and only after that the white name fades in on black
+  T.to(E, { lit: 0, duration: 0.5, ease: 'power1.inOut' }, 19.6);
+  on('.last', 20.15);
+  T.fromTo('.word', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.inOut' }, 20.2)
+    .fromTo('.links', { opacity: 0 }, { opacity: 1, duration: 0.25 }, 20.65);
 
   // the header follows whatever paper is under it
   const bar = (t: number, inv: number) => T.to('.bar', { color: inv ? '#f1e6d0' : '#231b12', duration: 0.06 }, t).to('.mark img', { filter: `invert(${inv})`, duration: 0.06 }, t);
   gsap.set('.mark img', { filter: 'invert(0)' });
   bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(18.95, 1);
 
+  // what blurs when it moves fast, and when it moves
+  const fast: Moving[] = [
+    ['.dict', 0.4, 1.45], ['.senses li', 1.08, 1.8], ['.loose', 4.62, 6.95],
+    ['.city', 6.82, 10.45], ['.tirana .about>*', 6.88, 7.7], ['.tirana .about', 9.95, 10.35],
+    ['.dream.one span', 11.1, 11.85], ['.yume .about', 11.22, 14.8], ['.wall p', 12.2, 13.8], ['.dream.two', 14.35, 14.75],
+    ['.rec', 15.36, 17.85], ['.hl,.hr', 15.5, 16.35], ['.year,.album .about', 15.68, 16.3], ['.sky', 17, 17.75], ['.e1,.e2,.e3', 17.5, 18.15],
+  ];
+  blur.track(fast);
+
   // film runs only while it can be seen; it starts during the still moment on the dictionary page,
   // because waking the video decoder costs a few frames
   T.call(() => watch(), [], 2.3).call(() => watch(), [], 5.05).call(() => watch(), [], 1.72);
 
-  master = gsap.timeline({ scrollTrigger: { trigger: '#theatre', start: 'top top', end: 'bottom bottom', scrub: 0.35 } });
+  master = gsap.timeline({ scrollTrigger: { trigger: '#theatre', start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
   master.add(T.paused(false), 0);
   ScrollTrigger.refresh();
   if (at) master.progress(at);
 
   // opening: the pieces are put down one after another, once
   if (!introDone && scrollY < 20) {
-    const drop = frames(6), I = (intro = gsap.timeline({ onComplete: () => { introDone = true; } }));
+    const drop = 'power3.out', I = (intro = gsap.timeline({ onComplete: () => { introDone = true; warm(); } }));
     I.from('.s-olive', { y: -H * 0.4, rotation: -40, duration: 0.45, ease: drop }, 0.1)
       .from('.s-sage', { x: W * 0.5, rotation: 30, duration: 0.45, ease: drop }, 0.2)
       .from('.s-clay', { y: H * 0.5, rotation: 24, duration: 0.45, ease: drop }, 0.3)
-      .from('.d-dial', { scale: 0, duration: 0.6, ease: frames(7, 'back.out(1.3)') }, 0.4)
+      .from('.d-dial', { scale: 0, duration: 0.6, ease: 'back.out(1.3)' }, 0.4)
       .from('.s-news', { x: W * 0.5, rotation: -20, duration: 0.45, ease: drop }, 0.75)
-      .from('.d-sun', { scale: 0, rotation: -120, duration: 0.7, ease: frames(8, 'back.out(1.6)') }, 0.95)
+      .from('.d-sun', { scale: 0, rotation: -120, duration: 0.7, ease: 'back.out(1.6)' }, 0.95)
       .from('.c3,.c2,.c1', { x: W * 0.5, y: H * 0.15, duration: 0.5, stagger: 0.13, ease: drop }, 1.15)
-      .from('.st1,.st2,.st3', { scale: 0, rotation: 90, duration: 0.3, stagger: 0.1, ease: frames(4, 'back.out(2)') }, 1.7);
+      .from('.st1,.st2,.st3', { scale: 0, rotation: 90, duration: 0.3, stagger: 0.1, ease: 'back.out(2)' }, 1.7);
     addEventListener('scroll', () => intro?.progress(1), { once: true, passive: true });
-  }
+  } else warm();
 }
+
+gsap.ticker.add((_, ms) => { if (master) blur.tick(master.progress() * LEN, Math.max(ms, 1) / 1000); });
 
 let wantFilm = true;
 const button = $('.play');
@@ -267,6 +305,19 @@ stage.addEventListener('focusin', e => {
 });
 stage.addEventListener('scroll', () => { stage.scrollTop = 0; });
 
+// menu links: cross-fade to the scene instead of racing through everything in between
+const leap = (id: string) => {
+  const top = Number(document.getElementById(id)!.dataset.at) * innerHeight;
+  location.hash = id; scrollTo({ top, behavior: 'instant' });
+  ScrollTrigger.update(); master?.scrollTrigger?.getTween()?.progress(1); intro?.progress(1); paint();
+};
+document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const id = a.hash.slice(1);
+  if (!root.classList.contains('staged') || e.metaKey || e.ctrlKey || e.shiftKey || !document.getElementById(id)?.dataset.at) return;
+  e.preventDefault();
+  if (document.startViewTransition) document.startViewTransition(() => leap(id)); else leap(id);
+}));
+
 // posters, full size
 const viewer = $<HTMLDialogElement>('.viewer'), loose = $$<HTMLButtonElement>('.loose');
 type Pic = { full: string; name: string; alt: string };
@@ -277,6 +328,7 @@ const show = (i: number) => {
   const b = set[current], im = viewer.querySelector('img')!;
   im.src = b.full; im.alt = b.alt;
   viewer.querySelector('p')!.textContent = b.name;
+  viewer.querySelectorAll<HTMLElement>('[data-step]').forEach(s => { s.hidden = set.length < 2; });
 };
 loose.forEach((b, i) => b.addEventListener('click', () => { set = myrea; show(i); viewer.showModal(); }));
 $$('.open').forEach(b => b.addEventListener('click', () => { set = JSON.parse(b.dataset.set!); show(0); viewer.showModal(); }));
@@ -319,9 +371,6 @@ if (gl) {
 
 document.fonts.ready.then(() => {
   build();
-  // fetch and decode the later pictures while the visitor is still on the opening
-  const early = () => $$<HTMLImageElement>('.stage img').forEach(im => { im.loading = 'eager'; im.decode().catch(() => {}); });
-  setTimeout(early, 2600);
   let w = innerWidth, h = innerHeight, t = 0;
   addEventListener('resize', () => {
     // phone address bars change only the height, a little: not worth rebuilding
@@ -330,4 +379,4 @@ document.fonts.ready.then(() => {
   });
   calm.addEventListener('change', build);
 });
-if (import.meta.env.DEV) Object.assign(window, { S, seek: (v: number) => { scrollTo({ top: v * innerHeight, behavior: 'instant' }); ScrollTrigger.update(); master?.scrollTrigger?.getTween()?.progress(1); } });
+if (import.meta.env.DEV) Object.assign(window, { S, gsap, seek: (v: number) => { scrollTo({ top: v * innerHeight, behavior: 'instant' }); ScrollTrigger.update(); master?.scrollTrigger?.getTween()?.progress(1); } });

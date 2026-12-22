@@ -52,16 +52,17 @@ vec3 soft(sampler2D s,vec2 uv,float r){
 void main(){
   vec2 uv=q/R;float u=min(R.x,R.y);
   float hard=smoothstep(.42,1.,t);
-  vec3 L=soft(leaf,uv+vec2(drift*.05,-t*.10)*vec2(1.,1.),u*.03);
+  float k=smoothstep(.12,.72,t);
+  vec3 L=k<1.?soft(leaf,uv+vec2(drift*.05,-t*.10),u*.03):vec3(0.);
   vec3 S=hard>.985?texture(sky,uv).rgb:soft(sky,uv,mix(u*.075,.8,hard));
-  float k=smoothstep(.12,.72,t);vec3 m=mix(L,S,k);
+  vec3 m=mix(L,S,k);
   float w=mix(.5,.07,hard);vec3 a=smoothstep(.5-w,.5+w,m);
   float ghost=mix(.17,1.,smoothstep(.2,.95,t))*show;
   vec3 brown=vec3(.33,.21,.11);
   vec3 far=mix(vec3(.80,.50,.33),vec3(.15,.17,.26),night),mid=mix(vec3(.60,.34,.23),vec3(.10,.12,.19),night),near=mix(vec3(.27,.17,.14),vec3(.045,.06,.10),night);
   float g=(h2(q*1.3)-.5)*.04;
   vec4 c=vec4(0.);
-  vec3 lod=soft(sky,uv+vec2(-.006,.010),u*.018);
+  vec3 lod=hard>0.?soft(sky,uv+vec2(-.006,.010),u*.018):vec3(0.);
   vec2 wt=texelFetch(win,ivec2(uv*vec2(textureSize(win,0))),0).rg;
   vec3 up=texture(sky,uv-vec2(0.,3.2/R.y)).rgb;
   for(int i=0;i<3;i++){
@@ -80,7 +81,7 @@ void main(){
 }`;
 
 const DREAM_F = `#version 300 es
-precision highp float;in vec2 q;uniform vec2 R,lean;uniform vec4 b1,b2,c1,c2;uniform float blur,gather,back,second,lines;uniform sampler2D p1,p2;out vec4 o;
+precision highp float;in vec2 q;uniform vec2 R,lean;uniform vec4 b1,b2,c1,c2;uniform float gather,back,second,lines;uniform vec4 spot[26];uniform vec3 tint[26];uniform vec2 trail[26];uniform sampler2D p1,p2;out vec4 o;
 ${NOISE}
 vec3 pic(sampler2D s,vec4 b,vec2 x){vec2 uv=(x-b.xy)/b.zw;vec2 e=vec2(1.-smoothstep(.86,1.,uv.x),smoothstep(0.,.1,uv.y));
   return max(texture(s,clamp(uv,0.,1.)).rgb-vec3(.095),0.)*1.1*e.x*e.y;}
@@ -88,21 +89,12 @@ void main(){
   float u=min(R.x,R.y);vec3 bg=vec3(.068,.064,.072);
   vec3 col=bg;float a=back;
   vec3 glow=vec3(0.);
-  if(gather<1.){
-    for(int i=0;i<26;i++){float f=float(i);
-      vec2 s=vec2((f+h(f))/26.*R.x,R.y*(.70+.27*h(f+40.)));
-      float g=smoothstep(h(f+7.)*.35,.62+h(f+7.)*.3,gather);
-      vec2 c=c1.xy+vec2(cos(f*2.4),sin(f*2.4))*c1.z*.62*sqrt(h(f+3.));
-      vec2 m=mix(s,c,g)-vec2(0.,sin(g*3.14)*u*.12);
-      float r=mix(u*.004,u*(.035+.05*h(f+11.)),blur)*mix(1.,3.2,g),d=length(q-m);
-      float w=1.-smoothstep(r*mix(.94,.1,g),r,d);w*=mix(1.+.35*smoothstep(r*.6,r*.95,d),1.,g);
-      vec3 warm=mix(vec3(1.,.62,.24),vec3(1.,.85,.55),h(f+5.)),cool=mix(vec3(1.,.12,.5),vec3(.25,.18,1.),h(f+9.));
-      glow+=w*mix(warm,cool,smoothstep(.0,.8,g+blur*.25*h(f+2.)))*mix(.42,.3,g);}
-    glow*=smoothstep(0.,.25,blur)*(1.-smoothstep(.72,1.,gather));
+  if(gather<1.){ // each light is a disc, stretched along its path while it moves fast
+    for(int i=0;i<26;i++){vec4 s=spot[i];vec2 x=q-s.xy,v=trail[i];float l=dot(v,v),d=length(x+v*clamp(l>.01?-dot(x,v)/l:0.,0.,1.));
+      if(d<s.z)glow+=(1.-smoothstep(s.z*mix(.94,.1,s.w),s.z,d))*mix(1.+.35*smoothstep(s.z*.6,s.z*.95,d),1.,s.w)*tint[i];}
   }
   vec2 l=lean*u*.018;
-  vec3 A=pic(p1,b1,q-l),B=pic(p2,b2,q-l);
-  vec3 P=mix(A,B,second)*smoothstep(.55,1.,gather);
+  vec3 P=vec3(0.);if(gather>.55)P=(second<1.?second>0.?mix(pic(p1,b1,q-l),pic(p2,b2,q-l),second):pic(p1,b1,q-l):pic(p2,b2,q-l))*smoothstep(.55,1.,gather);
   float g=(h2(q*1.4)-.5);
   col+=P;col*=1.+g*.34;col+=g*.028;
   if(lines>0.){
@@ -123,7 +115,7 @@ void main(){
   o=vec4(col*a+glow,a);
 }`;
 const ECL_F = `#version 300 es
-precision highp float;in vec2 q;uniform vec2 R;uniform vec3 sun;uniform float off,dark,cor,dot_;out vec4 o;
+precision highp float;in vec2 q;uniform vec2 R;uniform vec3 sun;uniform float off,dark,cor,lit,smear;out vec4 o;
 ${NOISE}
 float v2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){
@@ -133,13 +125,19 @@ void main(){
   float c=exp(-(d-1.)*reach)*.95+exp(-(d-1.)*1.05)*.20;c+=exp(-abs(d-1.02)*34.)*.8;c*=smoothstep(.985,1.012,d)*cor;
   vec2 bp=normalize(vec2(-.72,.50));float bead=exp(-length(k-bp)*7.)*smoothstep(0.,.35,cor)*(1.-smoothstep(.35,.95,cor));
   vec3 light=mix(vec3(1.,.80,.46),vec3(1.,.96,.86),clamp(c,0.,1.))*c+vec3(1.,.95,.8)*bead*2.6;
-  vec2 m=k-vec2(.72,-.50)*off;float md=length(m),aa=1.6/r,moon=1.-smoothstep(1.018-aa,1.018+aa,md);
+  float aa=1.6/r,moon=0.;int taps=abs(smear)>.004?9:1; // the moon's edge blurs with its speed
+  for(int i=0;i<taps;i++)moon+=1.-smoothstep(1.018-aa,1.018+aa,length(k-vec2(.72,-.50)*(off-smear*float(i)/float(taps))));
+  moon/=float(taps);
   float g=(h2(q*1.3)-.5)*.03;
-  float a=max(dark,moon);vec3 base=mix(vec3(.028,.024,.022),vec3(.94,.90,.80),dot_*moon)+g*(1.-dot_*moon)*.7;
-  o=vec4(base*a+light*(1.-moon*(1.-bead*.0)),a);
+  float a=max(dark,moon);vec3 base=vec3(.028,.024,.022)+g*.7;
+  o=vec4((base*a+light*(1.-moon))*lit,a);
 }`;
 
 export type Paper = ReturnType<typeof createPaper>;
+
+const hash = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function createPaper(cv: HTMLCanvasElement) {
   const gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
@@ -187,6 +185,24 @@ export function createPaper(cv: HTMLCanvasElement) {
     for (const k in vals) gl.uniform1f(o.u[k], vals[k]);
     for (const k in units) gl.uniform1i(o.u[k], units[k]);
   };
+  // where the city lights are, once per frame here instead of once per pixel in the shader
+  const spot = new Float32Array(26 * 4), tint = new Float32Array(26 * 3), trail = new Float32Array(26 * 2);
+  const lights = (blur: number, gather: number, rush: number) => {
+    const u = Math.min(W, H), [cx, cy, cr] = worlds.c1, fade = step(0, 0.25, blur) * (1 - step(0.72, 1, gather));
+    for (let f = 0; f < 26; f++) {
+      const g0 = hash(f + 7), arc = cr * 0.62 * Math.sqrt(hash(f + 3));
+      const at = (t: number) => {
+        const g = step(g0 * 0.35, 0.62 + g0 * 0.3, t);
+        return [mix(((f + hash(f)) / 26) * W, cx + Math.cos(f * 2.4) * arc, g), mix(H * (0.7 + 0.27 * hash(f + 40)), cy + Math.sin(f * 2.4) * arc, g) - Math.sin(g * 3.14) * u * 0.12, g];
+      };
+      const [x, y, g] = at(gather), [px, py] = rush ? at(gather - rush) : [x, y];
+      const r = mix(u * 0.004, u * (0.035 + 0.05 * hash(f + 11)), blur) * mix(1, 3.2, g), len = Math.hypot(x - px, y - py);
+      spot.set([x, y, r, g], f * 4); trail.set([x - px, y - py], f * 2);
+      const c = step(0, 0.8, g + blur * 0.25 * hash(f + 2)), w = hash(f + 5), k = hash(f + 9), a = (mix(0.42, 0.3, g) * fade) / (1 + (len / r) * 0.45);
+      tint.set([mix(1, mix(1, 0.25, k), c) * a, mix(mix(0.62, 0.85, w), mix(0.12, 0.18, k), c) * a, mix(mix(0.24, 0.55, w), mix(0.5, 1, k), c) * a], f * 3);
+    }
+    gl.uniform4fv(dream.u['spot[0]'], spot); gl.uniform3fv(dream.u['tint[0]'], tint); gl.uniform2fv(dream.u['trail[0]'], trail);
+  };
   return {
     size(w: number, h: number, k: number) { W = w; H = h; cv.width = Math.round(w * k); cv.height = Math.round(h * k); gl.viewport(0, 0, cv.width, cv.height); },
     sheet: (c: HTMLCanvasElement) => load('sheet', 0, c),
@@ -195,16 +211,17 @@ export function createPaper(cv: HTMLCanvasElement) {
     worlds(w: typeof worlds) { worlds = w; },
     clear,
     /** City lights lose focus, gather into the planet, and are redrawn as engraved lines. Draws over whatever is there. */
-    dream(v: { blur: number; gather: number; back: number; second: number; lines: number }, lean: [number, number], fresh: boolean) {
+    dream(v: { blur: number; gather: number; back: number; second: number; lines: number }, lean: [number, number], fresh: boolean, rush = 0) {
       if (fresh) clear(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
       const { blur, gather, back, second, lines } = v;
-      set(dream, { blur, gather, back, second, lines }, { p1: 4, p2: 5 }); gl.uniform2f(dream.u.lean, lean[0], lean[1]);
+      set(dream, { gather, back, second, lines }, { p1: 4, p2: 5 }); if (gather < 1) lights(blur, gather, rush); gl.uniform2f(dream.u.lean, lean[0], lean[1]);
       for (const k of ['b1', 'b2', 'c1', 'c2'] as const) gl.uniform4fv(dream.u[k], worlds[k]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
-    eclipse(x: number, y: number, r: number, off: number, dark: number, cor: number, dot_: number) {
+    /** The moon crosses the sun. `lit` takes all the light away at the end, down to plain black. */
+    eclipse(x: number, y: number, r: number, off: number, dark: number, cor: number, lit: number, smear = 0) {
       clear(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(quad);
-      set(ecl, { off, dark, cor, dot_ }); gl.uniform3f(ecl.u.sun, x, y, r); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      set(ecl, { off, dark, cor, lit, smear }); gl.uniform3f(ecl.u.sun, x, y, r); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     rip(p: number) {
       clear(); gl.disable(gl.DEPTH_TEST);

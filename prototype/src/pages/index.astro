@@ -31,8 +31,6 @@ const held = import.meta.glob('../../placeholder/*.webp', { eager: true, query: 
 const hold = (n: string): string | undefined => held[`../../placeholder/${n}.webp`];
 const yumeSet = [['yume-1', 'Yume: living on dreams'], ['yume-2', 'Yume: connect, grow, collaborate, earn'], ['yume-3', 'Yume: type poster']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', poster by Spotlipse' }] : []);
 const albumSet = [['2006-1', '2006, hands'], ['2006-2', '2006, gold record']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', album cover concept by Spotlipse' }] : []);
-// the wordmark, cut into its pieces: left edge and width in the 786 px wide logo
-const letters = [[2, 81, 'news'], [86, 270, 'cafe'], [357, 45, 'blue'], [404, 47, 'gold'], [456, 118, 'night'], [578, 81, 'yume'], [662, 96, 'clay']] as const;
 const edge = tornEdge(2400, 60, 21);
 const scraps = {
   olive: scrap(300, 190, 3, 6),
@@ -52,7 +50,7 @@ const scraps = {
   <meta name="description" content="Spotlipse is a creative studio in Tirana. It makes brands, films and 3D." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf9c34'/%3E%3Ccircle cx='40' cy='26' r='24' fill='%232f271c'/%3E%3C/svg%3E" />
 </head>
-<body style={`--logo:url(${logo});--m-cafe:url(${pic("p04-t")});--m-night:url(${night})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>
+<body style={`--logo:url(${logo})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="a-dial" viewBox="-500 -500 1000 1000"><Fragment set:html={dial()} /></symbol>
   <symbol id="a-sun" viewBox="-360 -360 720 720"><Fragment set:html={sun()} /></symbol>
@@ -171,13 +169,13 @@ const scraps = {
 
     <section class="scene album" data-stop="album">
       <div class="frame"></div>
-      <div class="hands" aria-hidden="true">{hold('hand-l') && <><img class="hl" src={hold('hand-l')} width="1440" height="759" alt="" /><img class="hr" src={hold('hand-r')} width="1440" height="759" alt="" /></>}</div>
+      <div class="hands" aria-hidden="true">{hold('hand-l') && <><div class="hl"><img src={hold('hand-l')} width="1440" height="759" alt="" /></div><div class="hr"><img src={hold('hand-r')} width="1440" height="759" alt="" /></div></>}</div>
       <i class="a-rec"></i>
       <div class="still" aria-hidden="true">{albumSet.map(p => <img class="print" src={p.full} width="1200" height="1200" alt="" loading="lazy" />)}</div>
       <h2 class="year">{hold('title') ? <img src={hold('title')} width="886" height="326" alt="2006" /> : '2006'}</h2>
       <div class="about">
         <p>Two cover concepts for one album: engraved hands, and a gold record.</p>
-        {albumSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(albumSet)}>See the covers</button>}
+        {albumSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(albumSet)}>{albumSet.length > 1 ? 'See the covers' : 'See the cover'}</button>}
       </div>
     </section>
     <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}</div>
@@ -193,14 +191,17 @@ const scraps = {
     </section>
     <svg class="e-sun" aria-hidden="true"><use href="#a-sun" /></svg>
     <section class="last" data-stop="contact">
-      <h2 class="word"><span class="sr">spotlipse.</span>{letters.map(([x, w, m]) => <i class={`m-${m}`} style={`left:${x / 7.86}%;width:${w / 7.86}%;--ms:${78600 / w}%;--mp:${(x / (786 - w)) * 100}%`} aria-hidden="true"></i>)}<i class="stopdot" aria-hidden="true"></i></h2>
-      <p class="links"><a href="mailto:spotlipse@gmail.com">spotlipse@gmail.com</a><a href="https://www.instagram.com/spotlipse/">Instagram</a></p>
+      <h2 class="word"><span class="sr">Spotlipse</span></h2>
+      <p class="links">
+        <a href="mailto:spotlipse@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" /><path d="m3.5 6.5 8.5 7 8.5-7" /></svg><span>spotlipse@gmail.com</span></a>
+        <a href="https://www.instagram.com/spotlipse/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.4" /><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" /></svg><span>Instagram</span></a>
+      </p>
     </section>
 
     <div class="disc" aria-hidden="true">
-      <svg class="d-dial"><use href="#a-dial" /></svg>
-      <svg class="d-sun"><use href="#a-sun" /></svg>
-      <svg class="d-seal"><use href="#a-seal" /></svg>
+      <div class="d-dial"><svg><use href="#a-dial" /></svg></div>
+      <div class="d-sun"><svg><use href="#a-sun" /></svg></div>
+      <div class="d-seal"><svg><use href="#a-seal" /></svg></div>
       <i class="d-dot"></i>
     </div>
     <canvas class="gl" aria-hidden="true"></canvas>
