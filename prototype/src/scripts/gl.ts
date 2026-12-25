@@ -135,7 +135,7 @@ void main(){
   vec3 light=mix(vec3(1.,.80,.46),vec3(1.,.96,.86),clamp(c,0.,1.))*c+vec3(1.,.95,.8)*bead*2.6;
   vec2 m=k-vec2(.72,-.50)*off;float md=length(m),aa=1.6/r,moon=1.-smoothstep(1.018-aa,1.018+aa,md);
   float g=(h2(q*1.3)-.5)*.03;
-  float a=max(dark,moon);vec3 base=mix(vec3(.028,.024,.022),vec3(.94,.90,.80),dot_*moon)+g*(1.-dot_*moon)*.7;
+  float a=max(dark,moon);vec3 base=mix(vec3(.028,.024,.022),vec3(1.),dot_*moon)+g*(1.-dot_*moon)*.7;
   o=vec4(base*a+light*(1.-moon*(1.-bead*.0)),a);
 }`;
 
