@@ -9,7 +9,7 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
 // Total scroll length in screens. Scene positions in the page use the same units.
-const LEN = 21;
+const LEN = 23.6;
 
 const tile = grain();
 const paper = (name: string, c: HTMLCanvasElement) => c.toBlob(b => b && root.style.setProperty(name, `url(${URL.createObjectURL(b)})`));
@@ -57,14 +57,14 @@ function build() {
   const at = master?.scrollTrigger ? master.progress() : 0;
   master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
   nightPic.style.opacity = '';
-  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
+  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.founder,.portrait,.f-cloud,.f-star,.founder .about,.founder .about>*,.call>*,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
   const staged = !!gl && !calm.matches && innerHeight >= 460;
   root.classList.toggle('staged', staged);
   if (!staged || !gl) return;
 
   const W = stage.clientWidth, H = stage.clientHeight, k = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.5);
   // measure everything at rest, before anything moves
-  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), ecl: place('.a-ecl'), stop: place('.stopdot') };
+  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), halo: place('.a-halo'), ecl: place('.a-ecl'), stop: place('.stopdot') };
   A.seal2.y -= H; // the second table sits one screen lower until the camera pans down
   gl.size(W, H, k);
   gl.sheet(snapshot(sheet, W, H, k, tile));
@@ -84,7 +84,7 @@ function build() {
   gsap.set(disc, { x: A.dial.x, y: A.dial.y, scale: 1 });
   gsap.set('.tirana', { autoAlpha: 0 });
   // hidden with opacity, not visibility, so their links and buttons can still be reached with Tab
-  gsap.set('.yume,.album,.end,.last', { opacity: 0, pointerEvents: 'none' });
+  gsap.set('.yume,.album,.founder,.end,.last', { opacity: 0, pointerEvents: 'none' });
   const R2 = G.c2[2] * 2, face = 720 / 146; // the sun drawing is 720 wide and its face has a radius of 146
   const recTo = (p: { x: number; y: number; w: number }) => ({ x: p.x, y: p.y, scale: p.w / R2 });
   root.style.setProperty('--rec', R2 + 'px');
@@ -186,38 +186,52 @@ function build() {
     .from('.year', { y: -H * 0.5, duration: 0.3, ease: frames(5) }, 15.75)
     .from('.album .about', { y: H * 0.5, duration: 0.3, ease: frames(5) }, 15.9);
 
-  // 6 → 8: parchment comes down, the record wakes as the sun
-  on('.end', 17.0); off('.album', 17.85);
+  // 6 → 7: parchment comes down, and the record stops behind the founder's picture as a halo
+  on('.founder', 17.0); on('.end', 17.0); off('.album', 17.85);
   T.set('.rec', { zIndex: 12 }, 17.0)
     .fromTo('.sky', { y: -H - 90 }, { y: 0, duration: 0.75, ease: 'power2.inOut' }, 17.0)
-    .to('.rec', { ...recTo(A.ecl), duration: 0.8, ease: 'power2.inOut' }, 17.05)
-    .set('.e-sun', { autoAlpha: 1 }, 17.7)
-    .fromTo('.e-sun', { scale: 0, rotation: -80 }, { scale: 1, rotation: 0, duration: 0.45, ease: frames(8, 'back.out(1.4)') }, 17.7)
-    .set('.rec', { autoAlpha: 0 }, 18.14)
-    .from('.e1,.e2,.e3', { y: H * 0.7, duration: 0.3, stagger: 0.07, ease: frames(5) }, 17.65)
-    .from('.e4,.e5', { scale: 0, rotation: 90, duration: 0.2, stagger: 0.08, ease: frames(4) }, 17.95);
+    .to('.rec', { ...recTo(A.halo), duration: 0.8, ease: 'power2.inOut' }, 17.05)
+    .from('.portrait', { y: H * 1.1, rotation: 16, duration: 0.5, ease: frames(7) }, 17.6)
+    .from('.founder .about>*', { x: W * 1.05, rotation: 4, duration: 0.4, stagger: 0.08, ease: frames(6) }, 17.8)
+    .from('.f-cloud', { y: H, duration: 0.3, ease: frames(5) }, 17.95)
+    .from('.f-star', { scale: 0, rotation: 90, duration: 0.2, ease: frames(4) }, 18.15);
+
+  // 7 → 8: the picture is lifted away and the record wakes as the sun
+  T.to('.portrait', { x: -W * 0.9, rotation: -14, duration: 0.45, ease: 'power2.in' }, 19.3)
+    .to('.founder .about', { x: W * 1.05, rotation: 5, duration: 0.45, ease: 'power2.in' }, 19.35)
+    .to('.f-cloud', { y: H, duration: 0.35, ease: 'power2.in' }, 19.35)
+    .to('.f-star', { scale: 0, duration: 0.2 }, 19.35)
+    .to('.rec', { ...recTo(A.ecl), duration: 0.7, ease: 'power2.inOut' }, 19.45);
+  off('.founder', 19.85);
+  // the clouds sit on the parchment, so keep them out of sight while it slides down
+  T.set('.e1,.e2,.e3', { autoAlpha: 0 }, 17.0).set('.e1,.e2,.e3', { autoAlpha: 1 }, 20.04);
+  T.set('.e-sun', { autoAlpha: 1 }, 20.1)
+    .fromTo('.e-sun', { scale: 0, rotation: -80 }, { scale: 1, rotation: 0, duration: 0.45, ease: frames(8, 'back.out(1.4)') }, 20.1)
+    .set('.rec', { autoAlpha: 0 }, 20.54)
+    .from('.e1,.e2,.e3', { y: H * 0.7, duration: 0.3, stagger: 0.07, ease: frames(5) }, 20.05)
+    .from('.e4,.e5', { scale: 0, rotation: 90, duration: 0.2, stagger: 0.08, ease: frames(4) }, 20.35);
 
   // the moon crosses, the light goes, and the name drops in
-  T.set(cv, { zIndex: 14 }, 18.2).set(E, { on: 1 }, 18.2)
-    .to(E, { off: 0, duration: 1.05, ease: 'power1.inOut' }, 18.2)
-    .to(E, { dark: 1, duration: 0.7, ease: 'power2.in' }, 18.55)
-    .to(E, { cor: 1, duration: 0.3 }, 19.1)
-    .to(E, { r: er * 1.22, duration: 0.9 }, 19.2)
-    .set('.e-sun', { autoAlpha: 0 }, 19.3);
-  on('.last', 19.35);
+  T.set(cv, { zIndex: 14 }, 20.6).set(E, { on: 1 }, 20.6)
+    .to(E, { off: 0, duration: 1.05, ease: 'power1.inOut' }, 20.6)
+    .to(E, { dark: 1, duration: 0.7, ease: 'power2.in' }, 20.95)
+    .to(E, { cor: 1, duration: 0.3 }, 21.5)
+    .to(E, { r: er * 1.22, duration: 0.9 }, 21.6)
+    .set('.e-sun', { autoAlpha: 0 }, 21.7);
+  on('.last', 21.75);
   gsap.set('.stopdot', { opacity: 0 });
   const tip = [-14, 9, -20, 16, -8, 22, -12];
-  $$('.word i:not(.stopdot)').forEach((el, i) => T.from(el, { y: -H * 0.75, rotation: tip[i], duration: 0.26, ease: frames(5, 'power2.in') }, 19.4 + i * 0.075));
+  $$('.word i:not(.stopdot)').forEach((el, i) => T.from(el, { y: -H * 0.75, rotation: tip[i], duration: 0.26, ease: frames(5, 'power2.in') }, 21.8 + i * 0.075));
   // the disc ends as the full stop
-  T.to(E, { cor: 0, duration: 0.45 }, 20.15)
-    .to(E, { x: A.stop.x, y: A.stop.y, r: A.stop.w / 2 / 1.018, duration: 0.6, ease: 'power3.inOut' }, 20.1)
-    .to(E, { dot: 1, duration: 0.3 }, 20.35)
-    .from('.links a', { y: H * 0.4, duration: 0.25, stagger: 0.08, ease: frames(5) }, 20.4);
+  T.to(E, { cor: 0, duration: 0.45 }, 22.55)
+    .to(E, { x: A.stop.x, y: A.stop.y, r: A.stop.w / 2 / 1.018, duration: 0.6, ease: 'power3.inOut' }, 22.5)
+    .to(E, { dot: 1, duration: 0.3 }, 22.75)
+    .from('.call>*', { y: H * 0.5, duration: 0.25, stagger: 0.08, ease: frames(5) }, 22.75);
 
   // the header follows whatever paper is under it
   const bar = (t: number, inv: number) => T.to('.bar', { color: inv ? '#f1e6d0' : '#231b12', duration: 0.06 }, t).to('.mark img', { filter: `invert(${inv})`, duration: 0.06 }, t);
   gsap.set('.mark img', { filter: 'invert(0)' });
-  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(18.95, 1);
+  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(21.35, 1);
 
   // film runs only while it can be seen; it starts during the still moment on the dictionary page,
   // because waking the video decoder costs a few frames

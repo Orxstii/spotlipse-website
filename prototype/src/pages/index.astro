@@ -13,6 +13,7 @@ import film from '../../../media/myrea-1080.mp4?url';
 import filmPoster from '../../../media/myrea.jpg?url';
 import day from '../../../media/tirana-day.jpg?url';
 import night from '../../../media/tirana-night.jpg?url';
+import orestis from '../../../media/orestis-full.jpg?url';
 
 const imgs = import.meta.glob('../../../media/myrea/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const pic = (n: string) => imgs[`../../../media/myrea/${n}.jpg`];
@@ -39,6 +40,8 @@ const scraps = {
   sage: scrap(520, 330, 8, 7),
   clay: scrap(420, 180, 14, 6),
   news: scrap(420, 300, 5, 6),
+  photo: scrap(600, 750, 27, 7),
+  label: scrap(520, 92, 31, 4),
 };
 ---
 <!doctype html>
@@ -54,6 +57,7 @@ const scraps = {
 </head>
 <body style={`--logo:url(${logo});--m-cafe:url(${pic("p04-t")});--m-night:url(${night})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="torn-photo" clipPathUnits="objectBoundingBox"><path transform="scale(.0016667 .0013333)" d={scraps.photo.face} /></clipPath>
   <symbol id="a-dial" viewBox="-500 -500 1000 1000"><Fragment set:html={dial()} /></symbol>
   <symbol id="a-sun" viewBox="-360 -360 720 720"><Fragment set:html={sun()} /></symbol>
   <symbol id="a-seal" viewBox="-500 -500 1000 1000"><Fragment set:html={sprig()} /></symbol>
@@ -70,6 +74,7 @@ const scraps = {
     <a href="#tirana">Tirana</a>
     <a class="wide" href="#yume">Yume</a>
     <a class="wide" href="#album">2006</a>
+    <a class="wide" href="#founder">Founder</a>
     <a href="mailto:spotlipse@gmail.com">Email us</a>
   </nav>
 </header>
@@ -82,7 +87,8 @@ const scraps = {
   <i class="stop" id="tirana" data-at="7.75" style="--at:7.75"></i>
   <i class="stop" id="yume" data-at="11.75" style="--at:11.75"></i>
   <i class="stop" id="album" data-at="16.5" style="--at:16.5"></i>
-  <i class="stop" id="contact" data-at="21" style="--at:21"></i>
+  <i class="stop" id="founder" data-at="18.7" style="--at:18.7"></i>
+  <i class="stop" id="contact" data-at="23.6" style="--at:23.6"></i>
 
   <div class="stage">
     <section class="scene collage" data-stop="top">
@@ -182,6 +188,23 @@ const scraps = {
     </section>
     <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}</div>
 
+    <section class="scene founder" data-stop="founder">
+      <div class="paper"></div>
+      <i class="a-halo"></i>
+      <figure class="portrait">
+        <svg viewBox="0 0 600 750" aria-hidden="true"><path fill="#f1e2bb" d={scraps.photo.under} /></svg>
+        <div class="torn"><img src={orestis} width="1500" height="2000" alt="Orestis Pinani sitting on a stone wall at sunset" loading="lazy" /></div>
+      </figure>
+      <svg class="piece f-star" aria-hidden="true"><use href="#a-star" /></svg>
+      <svg class="piece f-cloud" aria-hidden="true"><use href="#a-cloud1" /></svg>
+      <div class="about">
+        <p class="label"><svg viewBox="0 0 520 92" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1e2bb" d={scraps.label.under} /><path fill="#22333b" d={scraps.label.face} /></svg><span>Founder of Spotlipse</span></p>
+        <h2>Orestis Pinani</h2>
+        <p class="bio">Orestis founded Spotlipse in Tirana in 2022. The studio stays small on purpose: Orestis leads every project personally, from the first idea through design, production and branding, so every piece carries one clear vision.</p>
+        <p class="also"><a href="https://www.instagram.com/orstiis/">Instagram</a><a href="https://www.linkedin.com/in/orestis-pinani-b09747390/">LinkedIn</a></p>
+      </div>
+    </section>
+
     <section class="scene end" data-stop="contact">
       <div class="sky" aria-hidden="true">
         <div class="paper"></div>
@@ -194,7 +217,12 @@ const scraps = {
     <svg class="e-sun" aria-hidden="true"><use href="#a-sun" /></svg>
     <section class="last" data-stop="contact">
       <h2 class="word"><span class="sr">spotlipse.</span>{letters.map(([x, w, m]) => <i class={`m-${m}`} style={`left:${x / 7.86}%;width:${w / 7.86}%;--ms:${78600 / w}%;--mp:${(x / (786 - w)) * 100}%`} aria-hidden="true"></i>)}<i class="stopdot" aria-hidden="true"></i></h2>
-      <p class="links"><a href="mailto:spotlipse@gmail.com">spotlipse@gmail.com</a><a href="https://www.instagram.com/spotlipse/">Instagram</a></p>
+      <div class="call">
+        <h2>Have a project in mind?</h2>
+        <p>Tell us what you’re making and when you need it. Messages go straight to Orestis.</p>
+        <p class="links"><a class="cta" href="mailto:spotlipse@gmail.com">Email the studio</a><a href="https://www.instagram.com/spotlipse/">Instagram</a></p>
+        <p class="address">spotlipse@gmail.com</p>
+      </div>
     </section>
 
     <div class="disc" aria-hidden="true">

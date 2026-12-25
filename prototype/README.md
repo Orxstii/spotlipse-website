@@ -1,6 +1,6 @@
 # Spotlipse prototype
 
-The scroll page from the design plan: collage → dictionary → Myréa → Tirana → Yume → 2006 → eclipse.
+The scroll page from the design plan: collage → dictionary → Myréa → Tirana → Yume → 2006 → founder → eclipse and contact.
 The current site in the repo root is not affected.
 
     npm install
