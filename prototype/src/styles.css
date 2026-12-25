@@ -251,7 +251,7 @@ html:not(.staged) .album{display:flex;flex-direction:column}html:not(.staged) .a
   .tirana .about{top:10svh;width:auto;right:var(--gut)}.tirana .about h2{font-size:clamp(2.4rem,11vw,5rem)}.tirana .about p{font-size:1.05rem}
   .city{width:min(62vw,37svh);right:var(--gut);top:35svh}
   .dream{font-size:clamp(3rem,17vw,8rem)}.dream.one{top:11svh}.dream.two{top:10.5svh;font-size:clamp(2.4rem,12.4vw,6rem)}
-  .yume .about{right:auto;left:var(--gut);bottom:auto;top:37svh;width:min(74vw,30em)}.yume .about p{font-size:1.05rem}
+  .yume .about{right:auto;left:var(--gut);bottom:auto;top:calc(12.5svh + min(50vw,23.6rem));width:min(74vw,30em)}.yume .about p{font-size:1.05rem}
   .album{--comp:108vw}.hands{top:44svh}.year{left:var(--gut);margin-left:3vw;top:13svh}.year img{width:52vw}
   .album .about{left:calc(var(--gut) + 3vw);right:auto;bottom:auto;top:62svh;width:min(48vw,17em);font-size:1.05rem}.a-rec{width:34vw;right:calc(var(--gut) + 1vw);bottom:9svh}
   .word{width:88vw}.a-ecl{width:58vw}.call{top:53%}.call h2{font-size:clamp(1.9rem,8.6vw,4rem)}

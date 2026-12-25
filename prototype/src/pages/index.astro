@@ -9,11 +9,12 @@ import '../styles.css';
 import { dial, sun, cloud, star, sprig, scrap, tornEdge } from '../lib/art';
 
 import logo from '../../../media/logo.png?url';
-import film from '../../../media/myrea-1080.mp4?url';
+import film from '../../../media/myrea-web.mp4?url';
 import filmPoster from '../../../media/myrea.jpg?url';
 import day from '../../../media/tirana-day.jpg?url';
 import night from '../../../media/tirana-night.jpg?url';
 import orestis from '../../../media/orestis-full.jpg?url';
+import share from '../assets/share.jpg?url';
 
 const imgs = import.meta.glob('../../../media/myrea/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const pic = (n: string) => imgs[`../../../media/myrea/${n}.jpg`];
@@ -34,6 +35,9 @@ const yumeSet = [['yume-1', 'Yume: living on dreams'], ['yume-2', 'Yume: connect
 const albumSet = [['2006-1', '2006, hands'], ['2006-2', '2006, gold record']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', album cover concept by Spotlipse' }] : []);
 // the wordmark, cut into its pieces: left edge and width in the 786 px wide logo
 const letters = [[2, 81, 'news'], [86, 270, 'cafe'], [357, 45, 'blue'], [404, 47, 'gold'], [456, 118, 'night'], [578, 81, 'yume'], [662, 96, 'clay']] as const;
+// link previews need full addresses, which are only known when the site is built for its real home (SITE in astro.config)
+const home = Astro.site && new URL(import.meta.env.BASE_URL, Astro.site).href.replace(/\/?$/, '/');
+const shareImage = Astro.site && new URL(share, Astro.site).href;
 const edge = tornEdge(2400, 60, 21);
 const scraps = {
   olive: scrap(300, 190, 3, 6),
@@ -49,10 +53,15 @@ const scraps = {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#e0ba7f" />
   <title>Spotlipse, creative studio in Tirana</title>
   <meta name="description" content="Spotlipse is a creative studio in Tirana. It makes brands, films and 3D." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Spotlipse, creative studio in Tirana" />
+  <meta property="og:description" content="Spotlipse is a creative studio in Tirana. It makes brands, films and 3D." />
+  {home && <><link rel="canonical" href={home} /><meta property="og:url" content={home} /></>}
+  {shareImage && <><meta property="og:image" content={shareImage} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="The Spotlipse wordmark in front of an eclipse" /></>}
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23cf9c34'/%3E%3Ccircle cx='40' cy='26' r='24' fill='%232f271c'/%3E%3C/svg%3E" />
 </head>
 <body style={`--logo:url(${logo});--m-cafe:url(${pic("p04-t")});--m-night:url(${night})`} data-p1={hold("planet1")} data-p2={hold("planet2")}>

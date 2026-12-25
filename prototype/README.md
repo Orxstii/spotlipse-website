@@ -1,7 +1,7 @@
-# Spotlipse prototype
+# Spotlipse website
 
-The scroll page from the design plan: collage → dictionary → Myréa → Tirana → Yume → 2006 → founder → eclipse and contact.
-The current site in the repo root is not affected.
+One scrolling page: collage → dictionary → Myréa → Tirana → Yume → 2006 → founder → eclipse and contact.
+Merging to `main` publishes it. The page it replaces is still in the repo root (`index.html`).
 
     npm install
     npm run dev       # http://localhost:4330
