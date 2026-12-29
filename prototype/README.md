@@ -1,6 +1,6 @@
 # Spotlipse website
 
-One scrolling page: collage → dictionary → Myréa → Tirana → Yume → 2006 → founder → eclipse and contact.
+One scrolling page: collage → dictionary → Myréa → Tirana → Yume → 2006 → Maradona → the logo → founder → eclipse and contact.
 Merging to `main` publishes it. The page it replaces is still in the repo root (`index.html`).
 
     npm install

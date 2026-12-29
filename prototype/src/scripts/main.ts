@@ -9,7 +9,8 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
 // Total scroll length in screens. Scene positions in the page use the same units.
-const LEN = 23.6;
+// MORE is the room made for the Maradona and logo scenes; what follows them was timed without it and is moved down.
+const MORE = 6.3, LEN = 23.6 + MORE;
 
 const tile = grain();
 const paper = (name: string, c: HTMLCanvasElement) => c.toBlob(b => b && root.style.setProperty(name, `url(${URL.createObjectURL(b)})`));
@@ -57,14 +58,15 @@ function build() {
   const at = master?.scrollTrigger ? master.progress() : 0;
   master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
   nightPic.style.opacity = '';
-  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.founder,.portrait,.f-cloud,.f-star,.founder .about,.founder .about>*,.call>*,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
+  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.icon,.bands i,.ten span,.over,.over .about,.script,.logo,.logo .about,.guides,.lines path,.glyphs path,.r-ball,.r-ink,.founder,.portrait,.f-cloud,.f-star,.founder .about,.founder .about>*,.call>*,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
+  gsap.set('.tape i,.wash,.bars div', { clearProps: 'transform,translate,rotate,scale,clipPath' }); // these carry their own colours
   const staged = !!gl && !calm.matches && innerHeight >= 460;
   root.classList.toggle('staged', staged);
   if (!staged || !gl) return;
 
   const W = stage.clientWidth, H = stage.clientHeight, k = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.5);
   // measure everything at rest, before anything moves
-  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), halo: place('.a-halo'), ecl: place('.a-ecl'), stop: place('.stopdot') };
+  const A = { dial: place('.a-dial'), dot: place('.a-dot'), seal: place('.a-seal'), seal2: place('.a-seal2'), high: place('.a-high'), low: place('.a-low'), rec: place('.a-rec'), halo: place('.a-halo'), zero: place('.a-zero'), ring: place('.a-ring'), ecl: place('.a-ecl'), stop: place('.stopdot') };
   A.seal2.y -= H; // the second table sits one screen lower until the camera pans down
   gl.size(W, H, k);
   gl.sheet(snapshot(sheet, W, H, k, tile));
@@ -84,7 +86,7 @@ function build() {
   gsap.set(disc, { x: A.dial.x, y: A.dial.y, scale: 1 });
   gsap.set('.tirana', { autoAlpha: 0 });
   // hidden with opacity, not visibility, so their links and buttons can still be reached with Tab
-  gsap.set('.yume,.album,.founder,.end,.last', { opacity: 0, pointerEvents: 'none' });
+  gsap.set('.yume,.album,.icon,.over,.logo,.founder,.end,.last', { opacity: 0, pointerEvents: 'none' });
   const R2 = G.c2[2] * 2, face = 720 / 146; // the sun drawing is 720 wide and its face has a radius of 146
   const recTo = (p: { x: number; y: number; w: number }) => ({ x: p.x, y: p.y, scale: p.w / R2 });
   root.style.setProperty('--rec', R2 + 'px');
@@ -95,7 +97,6 @@ function build() {
   Object.assign(S, { blur: 0, gather: 0, back: 0, second: 0, lines: 0, done: 0 });
 
   const T = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
-  T.set({}, {}, LEN);
 
   // 1 → 2: the blue sheet comes up over the collage, and the dial becomes the dot
   T.to('.d-dial', { rotation: 70, duration: 1.3 }, 0)
@@ -188,7 +189,7 @@ function build() {
 
   // 6 → 7: parchment comes down, and the record stops behind the founder's picture as a halo
   on('.founder', 17.0); on('.end', 17.0); off('.album', 17.85);
-  T.set('.rec', { zIndex: 12 }, 17.0)
+  T.set('.rec', { zIndex: 12, x: A.halo.x, y: -H * 0.6, scale: A.halo.w / R2, autoAlpha: 1 }, 17.0).set('.r-ball,.r-ink', { opacity: 0 }, 17.0)
     .fromTo('.sky', { y: -H - 90 }, { y: 0, duration: 0.75, ease: 'power2.inOut' }, 17.0)
     .to('.rec', { ...recTo(A.halo), duration: 0.8, ease: 'power2.inOut' }, 17.05)
     .from('.portrait', { y: H * 1.1, rotation: 16, duration: 0.5, ease: frames(7) }, 17.6)
@@ -228,10 +229,55 @@ function build() {
     .to(E, { dot: 1, duration: 0.3 }, 22.75)
     .from('.call>*', { y: H * 0.5, duration: 0.25, stagger: 0.08, ease: frames(5) }, 22.75);
 
+  // the two scenes below go in front of the parchment
+  T.shiftChildren(MORE, false, 17.0);
+
+  // 6 → Maradona: Argentina's stripes drop in and the record is kicked up as a football
+  on('.icon', 17.0); on('.over', 17.0); off('.album', 17.95);
+  $$('.bands i').forEach((el, i) => T.fromTo(el, { y: -H * 1.1 }, { y: 0, duration: 0.4, ease: frames(7) }, 17.02 + ((i * 3) % 7) * 0.05));
+  const bs = A.zero.w / R2;
+  T.set('.rec', { zIndex: 12 }, 17.0)
+    .to('.r-ball', { opacity: 1, duration: 0.12, ease: frames(3) }, 17.2)
+    .fromTo('.r-ball', { rotation: 0 }, { rotation: 760, duration: 1.15, ease: 'power1.out' }, 17.2)
+    .to('.rec', { x: W * 0.62, duration: 0.55 }, 17.2).to('.rec', { x: W * 0.2, duration: 0.3 }, 17.75).to('.rec', { x: A.zero.x, duration: 0.3 }, 18.05)
+    .to('.rec', { y: H * 0.16, duration: 0.27, ease: 'power2.out' }, 17.2).to('.rec', { y: H * 0.9, duration: 0.28, ease: 'power2.in' }, 17.47)
+    .to('.rec', { y: H * 0.12, duration: 0.33, ease: 'power2.out' }, 17.75).to('.rec', { y: A.zero.y, duration: 0.27, ease: 'power2.in' }, 18.08)
+    .to('.rec', { scale: bs * 0.55, duration: 0.55 }, 17.2).to('.rec', { scale: bs * 1.35, duration: 0.33, ease: 'power2.out' }, 17.75).to('.rec', { scale: bs, duration: 0.27, ease: 'power2.in' }, 18.08)
+    .fromTo('.ten span', { y: -H * 1.2, rotation: -14 }, { y: 0, rotation: 0, duration: 0.3, ease: frames(6, 'power2.in') }, 17.72)
+    // the ball lands and everything jumps
+    .to('.ten span', { keyframes: [{ x: -W * 0.018, rotation: -5, duration: 0.05 }, { x: W * 0.006, rotation: 2, duration: 0.05 }, { x: 0, rotation: 0, duration: 0.06 }] }, 18.35)
+    .fromTo('.script', { clipPath: 'inset(-30% 100% -30% 0%)' }, { clipPath: 'inset(-30% 0% -30% 0%)', duration: 0.42, ease: 'power1.inOut' }, 18.42)
+    .fromTo('.over .about', { y: H * 0.6, rotation: 8 }, { y: 0, rotation: 0, duration: 0.3, ease: frames(6) }, 18.6);
+  $$('.tape i').forEach((el, i) => T.fromTo(el, { y: -H * 0.08, x: 0, rotation: i * 47 }, { y: H * 1.08, x: ((i % 5) - 2) * W * 0.05, rotation: i * 47 + (i % 2 ? 1 : -1) * (300 + i * 9), duration: 1.2 + (i % 6) * 0.13 }, 17.75 + ((i * 7) % 46) * 0.018));
+
+  // Maradona → logo: the ball goes black, the light comes round its edge, and the logo is drawn from it
+  on('.logo', 19.72); off('.icon', 20.4); off('.over', 20.4);
+  const hole = (r: number) => `circle(${r}px at ${A.zero.x}px ${A.zero.y}px)`;
+  T.set('.rec', { zIndex: 15 }, 19.6)
+    .to('.r-ink', { opacity: 1, duration: 0.14, ease: frames(4) }, 19.6)
+    .fromTo('.logo', { clipPath: hole(0) }, { clipPath: hole(Math.hypot(W, H)), duration: 0.6, ease: 'power2.in' }, 19.72)
+    .to('.rec', { ...recTo(A.ring), duration: 0.55, ease: 'power3.inOut' }, 19.9)
+    .set('.logo', { clipPath: 'none' }, 20.35)
+    .fromTo('.guides:not(.twin) path', { scaleX: 0, transformOrigin: '50% 50%' }, { scaleX: 1, duration: 0.25, ease: 'power2.out' }, 20.3)
+    .fromTo('.guides', { opacity: 0 }, { opacity: 1, duration: 0.01 }, 20.3)
+    .set('.rec', { autoAlpha: 0 }, 20.47)
+    .fromTo('.guides:not(.twin) ellipse', { x: 74.7 }, { x: 0, duration: 0.24, ease: frames(7) }, 20.5)
+    .fromTo('.lines path', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.42, stagger: 0.03, ease: 'power1.inOut' }, 20.62)
+    .fromTo('.glyphs path', { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.035, ease: frames(2) }, 21.0)
+    .to('.guides,.lines', { opacity: 0, duration: 0.1 }, 21.42)
+    .fromTo('.logo .about', { y: H * 0.5 }, { y: 0, duration: 0.3, ease: frames(6) }, 20.95);
+  // eclipses of colour cross it, then it lands in all seven
+  const R = Math.hypot(W, H) * 1.02;
+  [[W * 1.05, H * 0.2], [-W * 0.05, H * 0.8], [A.ring.x, A.ring.y]].forEach(([x, y], i) => T.fromTo($$('.wash')[i], { clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)`, duration: 0.5, ease: 'power1.in' }, 21.75 + i * 0.27));
+  $$('.bars div').forEach((el, i) => T.fromTo(el, { x: (i % 2 ? 1 : -1) * W * 1.05 }, { x: 0, duration: 0.24, ease: frames(5) }, 22.62 + ((i * 3) % 7) * 0.035));
+  T.set('.logo', { zIndex: 10 }, 17.0 + MORE); // under the parchment that comes down next
+  off('.logo', 17.8 + MORE);
+  T.set({}, {}, LEN);
+
   // the header follows whatever paper is under it
   const bar = (t: number, inv: number) => T.to('.bar', { color: inv ? '#f1e6d0' : '#231b12', duration: 0.06 }, t).to('.mark img', { filter: `invert(${inv})`, duration: 0.06 }, t);
   gsap.set('.mark img', { filter: 'invert(0)' });
-  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(21.35, 1);
+  bar(1.36, 1); bar(3.12, 0); bar(8.6, 1); bar(15.4, 0); bar(22.05, 1); bar(22.4, 0); bar(22.58, 1); bar(17.38 + MORE, 0); bar(21.35 + MORE, 1);
 
   // film runs only while it can be seen; it starts during the still moment on the dictionary page,
   // because waking the video decoder costs a few frames

@@ -5,8 +5,10 @@ import '@fontsource/old-standard-tt/latin-400-italic.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/inter-tight/wght-italic.css';
+import '@fontsource/pinyon-script/latin-400.css';
 import '../styles.css';
-import { dial, sun, cloud, star, sprig, scrap, tornEdge } from '../lib/art';
+import { dial, sun, cloud, star, sprig, scrap, tornEdge, ball, rng } from '../lib/art';
+import { wordmark } from '../lib/wordmark';
 
 import logo from '../../../media/logo.png?url';
 import film from '../../../media/myrea-web.mp4?url';
@@ -33,6 +35,10 @@ const held = import.meta.glob('../../placeholder/*.webp', { eager: true, query: 
 const hold = (n: string): string | undefined => held[`../../placeholder/${n}.webp`];
 const yumeSet = [['yume-1', 'Yume: living on dreams'], ['yume-2', 'Yume: connect, grow, collaborate, earn'], ['yume-3', 'Yume: type poster']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', poster by Spotlipse' }] : []);
 const albumSet = [['2006-1', '2006, hands'], ['2006-2', '2006, gold record']].flatMap(([id, name]) => hold(id) ? [{ full: hold(id), name, alt: name + ', album cover concept by Spotlipse' }] : []);
+// ticker tape for the Maradona scene: left edge, size, tilt and shade
+const r = rng(10), tape = Array.from({ length: 46 }, (_, i) => ({ x: r() * 100, w: 0.7 + r() * 1.5, h: 0.35 + r() * 0.5, c: ['#fbf6ea', '#fbf6ea', '#5f9fce', '#e3b84c'][i % 4] }));
+// the logo in seven colours: paper, then ink
+const bars = [['#0b0b0c', '#fff'], ['#ffb800', '#0b0b0c'], ['#0f4a36', '#c4f25a'], ['#f5a9d0', '#7a1240'], ['#1a35ff', '#fff'], ['#a95bea', '#fff'], ['#ff4526', '#ffe3c9']];
 // the wordmark, cut into its pieces: left edge and width in the 786 px wide logo
 const letters = [[2, 81], [86, 270], [357, 45], [404, 47], [456, 118], [578, 81], [662, 96]] as const;
 // link previews need full addresses, which are only known when the site is built for its real home (SITE in astro.config)
@@ -70,6 +76,7 @@ const scraps = {
   <symbol id="a-dial" viewBox="-500 -500 1000 1000"><Fragment set:html={dial()} /></symbol>
   <symbol id="a-sun" viewBox="-360 -360 720 720"><Fragment set:html={sun()} /></symbol>
   <symbol id="a-seal" viewBox="-500 -500 1000 1000"><Fragment set:html={sprig()} /></symbol>
+  <symbol id="a-ball" viewBox="-500 -500 1000 1000"><Fragment set:html={ball()} /></symbol>
   <symbol id="a-star" viewBox="-100 -100 200 200"><Fragment set:html={star()} /></symbol>
   <symbol id="a-cloud1" viewBox="0 0 600 364"><Fragment set:html={cloud(4, '#5d8583', '#27403f')} /></symbol>
   <symbol id="a-cloud2" viewBox="0 0 600 364"><Fragment set:html={cloud(9, '#8fa595', '#33504b')} /></symbol>
@@ -96,8 +103,10 @@ const scraps = {
   <i class="stop" id="tirana" data-at="7.75" style="--at:7.75"></i>
   <i class="stop" id="yume" data-at="11.75" style="--at:11.75"></i>
   <i class="stop" id="album" data-at="16.5" style="--at:16.5"></i>
-  <i class="stop" id="founder" data-at="18.7" style="--at:18.7"></i>
-  <i class="stop" id="contact" data-at="23.6" style="--at:23.6"></i>
+  <i class="stop" id="icon" data-at="19.15" style="--at:19.15"></i>
+  <i class="stop" id="logo" data-at="21.55" style="--at:21.55"></i>
+  <i class="stop" id="founder" data-at="25" style="--at:25"></i>
+  <i class="stop" id="contact" data-at="29.9" style="--at:29.9"></i>
 
   <div class="stage">
     <section class="scene collage" data-stop="top">
@@ -195,7 +204,39 @@ const scraps = {
         {albumSet.length > 0 && <button class="open" type="button" data-set={JSON.stringify(albumSet)}>See the covers</button>}
       </div>
     </section>
-    <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}</div>
+    <div class="rec" aria-hidden="true">{hold('record') && <img src={hold('record')} width="800" height="800" alt="" draggable="false" />}<svg class="r-ball"><use href="#a-ball" /></svg><i class="r-ink"></i></div>
+
+    <div class="scene icon" aria-hidden="true">
+      <div class="bands">{Array.from({ length: 7 }, () => <i></i>)}</div>
+      <p class="ten"><span>1</span><i class="a-zero"><svg><use href="#a-ball" /></svg></i></p>
+    </div>
+    <section class="scene over" data-stop="icon">
+      <div class="tape" aria-hidden="true">{tape.map(t => <i style={`left:${t.x}%;width:${t.w}em;height:${t.h}em;background:${t.c}`}></i>)}</div>
+      <h2 class="script">Icon</h2>
+      <div class="about">
+        <p>A poster for Maradona, made in Photoshop. That’s all a legend needs.</p>
+        <p class="also"><a href="https://www.instagram.com/p/Dhh3iTtNoMK/">Watch it being made</a></p>
+      </div>
+    </section>
+
+    <section class="scene logo" data-stop="logo">
+      <h2 class="sr">The Spotlipse logo</h2>
+      <div class="lg draw" aria-hidden="true">
+        <i class="a-ring"></i>
+        <svg viewBox="0 0 786 189">
+          <g class="guides"><path d="M-400 46.5H1186M-400 149.5H1186M-400 98H1186" /><ellipse cx="146.3" cy="98" rx="58" ry="52" /><ellipse cx="146.3" cy="98" rx="16.5" ry="17.5" /></g>
+          <g class="guides twin"><ellipse cx="221" cy="98" rx="58" ry="52" /><ellipse cx="221" cy="98" rx="16.5" ry="17.5" /></g>
+          <g class="lines">{wordmark.map(d => <path d={d} pathLength="1" />)}</g>
+          <g class="glyphs">{wordmark.map(d => <path d={d} />)}</g>
+        </svg>
+      </div>
+      <div class="about">
+        <p>Our own logo starts with one circle, and another crossing it.</p>
+        <p class="also"><a href="https://www.instagram.com/p/DhaJIKWt43o/">Watch it being drawn</a></p>
+      </div>
+      <div class="washes" aria-hidden="true">{[['#0b0b0c', '#fff'], ['#ffb800', '#a02be0'], ['#1a35ff', '#fff']].map(([bg, ink]) => <div class="wash" style={`background:${bg}`}><i class="lg" style={`background:${ink}`}></i></div>)}</div>
+      <div class="bars" aria-hidden="true">{bars.map(([bg, ink]) => <div style={`background:${bg}`}><i style={`background:${ink}`}></i></div>)}</div>
+    </section>
 
     <section class="scene founder" data-stop="founder">
       <div class="paper"></div>
