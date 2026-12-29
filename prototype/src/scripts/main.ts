@@ -58,7 +58,7 @@ function build() {
   const at = master?.scrollTrigger ? master.progress() : 0;
   master?.scrollTrigger?.kill(); master?.revert(); intro?.revert(); master = intro = null;
   nightPic.style.opacity = '';
-  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.icon,.bands i,.ten span,.over,.over .about,.script,.logo,.logo .about,.guides,.lines path,.glyphs path,.r-ball,.r-ink,.founder,.portrait,.f-cloud,.f-star,.founder .about,.founder .about>*,.call>*,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
+  gsap.set('.disc,.disc>*,.tirana,.yume,.album,.icon,.bands i,.ten span,.over,.over .about,.legend,.legend .done,.logo,.logo .about,.guides,.lines path,.glyphs path,.r-ball,.r-ink,.founder,.portrait,.f-cloud,.f-star,.founder .about,.founder .about>*,.call>*,.end,.last,.rec,.e-sun,.gl', { clearProps: 'all' });
   gsap.set('.tape i,.wash,.bars div', { clearProps: 'transform,translate,rotate,scale,clipPath' }); // these carry their own colours
   const staged = !!gl && !calm.matches && innerHeight >= 460;
   root.classList.toggle('staged', staged);
@@ -246,8 +246,10 @@ function build() {
     .fromTo('.ten span', { y: -H * 1.2, rotation: -14 }, { y: 0, rotation: 0, duration: 0.3, ease: frames(6, 'power2.in') }, 17.72)
     // the ball lands and everything jumps
     .to('.ten span', { keyframes: [{ x: -W * 0.018, rotation: -5, duration: 0.05 }, { x: W * 0.006, rotation: 2, duration: 0.05 }, { x: 0, rotation: 0, duration: 0.06 }] }, 18.35)
-    .fromTo('.script', { clipPath: 'inset(-30% 100% -30% 0%)' }, { clipPath: 'inset(-30% 0% -30% 0%)', duration: 0.42, ease: 'power1.inOut' }, 18.42)
-    .fromTo('.over .about', { y: H * 0.6, rotation: 8 }, { y: 0, rotation: 0, duration: 0.3, ease: frames(6) }, 18.6);
+    .fromTo('.legend', { y: H * 1.15, rotation: 16 }, { y: 0, rotation: -2, duration: 0.32, ease: frames(7) }, 18.3)
+    // the photo becomes the finished poster
+    .fromTo('.legend .done', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.34, ease: 'power1.inOut' }, 18.78)
+    .fromTo('.over .about', { y: H * 0.6, rotation: 8 }, { y: 0, rotation: 0, duration: 0.3, ease: frames(6) }, 18.7);
   $$('.tape i').forEach((el, i) => T.fromTo(el, { y: -H * 0.08, x: 0, rotation: i * 47 }, { y: H * 1.08, x: ((i % 5) - 2) * W * 0.05, rotation: i * 47 + (i % 2 ? 1 : -1) * (300 + i * 9), duration: 1.2 + (i % 6) * 0.13 }, 17.75 + ((i * 7) % 46) * 0.018));
 
   // Maradona → logo: the ball goes black, the light comes round its edge, and the logo is drawn from it
@@ -337,9 +339,10 @@ const show = (i: number) => {
   const b = set[current], im = viewer.querySelector('img')!;
   im.src = b.full; im.alt = b.alt;
   viewer.querySelector('p')!.textContent = b.name;
+  viewer.querySelectorAll<HTMLElement>('[data-step]').forEach(s => { s.hidden = set.length < 2; });
 };
 loose.forEach((b, i) => b.addEventListener('click', () => { set = myrea; show(i); viewer.showModal(); }));
-$$('.open').forEach(b => b.addEventListener('click', () => { set = JSON.parse(b.dataset.set!); show(0); viewer.showModal(); }));
+$$('[data-set]').forEach(b => b.addEventListener('click', () => { set = JSON.parse(b.dataset.set!); show(0); viewer.showModal(); }));
 viewer.addEventListener('click', e => {
   const t = e.target as HTMLElement;
   if (t === viewer || 'close' in t.dataset) viewer.close();

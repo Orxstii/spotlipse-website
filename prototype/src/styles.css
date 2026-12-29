@@ -171,12 +171,16 @@ html:not(.staged) .bar{position:absolute}
 .icon{background:#8fc4e8;color:#14284a}
 .bands{position:absolute;inset:0 -1vw;display:flex}
 .bands i{flex:1;margin:0 -1px;background:#8fc4e8 var(--grain,none);will-change:transform}.bands i:nth-child(even){background-color:#f8f3e6}
-.ten{position:absolute;left:50%;top:45%;translate:-50% -50%;display:flex;align-items:center;gap:.02em;font:400 min(50vw,84vh)/.8 var(--head)}
-.ten span{display:block;margin-right:-.07em;will-change:transform}
+.ten{position:absolute;left:50%;top:45%;translate:-50% -50%;display:flex;align-items:center;gap:.02em;font:400 min(40vw,66vh)/.8 var(--head)}
+.ten span{display:block;margin-right:min(29vw,51vh);will-change:transform}
 .a-zero{display:block;position:relative;width:.76em;aspect-ratio:1}.a-zero svg{position:absolute;inset:0;width:100%;height:100%}
-.script{position:absolute;left:0;right:0;top:45%;translate:0 -50%;padding:0 .3em .12em;text-align:center;font:400 min(33vw,58vh)/1.1 "Pinyon Script",cursive;color:#fff;-webkit-text-stroke:.012em #fff;text-shadow:.01em .012em 0 #14284a,.02em .024em 0 #14284a,.03em .036em 0 #14284a,.05em .06em .06em rgb(20 40 74/.4)}
-.over{color:#14284a;font-size:1em}
-.over .about{position:absolute;left:var(--gut);bottom:clamp(20px,4.5vh,48px);width:min(40vw,27em);padding:.8em 1.1em .3em;background:#f8f3e6 var(--grain,none);box-shadow:0 1px 2px rgb(20 40 74/.4),4px 10px 18px rgb(20 40 74/.25);rotate:-1.2deg}
+/* centred without translate, which GSAP can lose when it takes over y */
+.legend{--w:min(31vw,59vh);left:calc(50% - var(--w)/2);top:calc(49% - var(--w)*.625);width:var(--w);rotate:-2deg}
+.legend{aspect-ratio:4/5} /* on the frame, not the picture: the scene is measured before the picture loads */
+.legend img{height:100%;object-fit:cover}
+.legend .done{position:absolute;inset:0;padding:inherit;height:100%}
+.over{color:#14284a}
+.over .about{position:absolute;left:var(--gut);bottom:clamp(20px,4.5vh,48px);width:min(26vw,24em);padding:.8em 1.1em .3em;background:#f8f3e6 var(--grain,none);box-shadow:0 1px 2px rgb(20 40 74/.4),4px 10px 18px rgb(20 40 74/.25);rotate:-1.2deg}
 .tape{position:absolute;inset:0;pointer-events:none}.tape i{position:absolute;top:0;box-shadow:0 1px 2px rgb(20 40 74/.35)}
 
 /* the logo, drawn from circles */
@@ -286,7 +290,7 @@ html:not(.staged) .album{display:flex;flex-direction:column}html:not(.staged) .a
   .album .about{left:calc(var(--gut) + 3vw);right:auto;bottom:auto;top:62svh;width:min(48vw,17em);font-size:1.05rem}.a-rec{width:34vw;right:calc(var(--gut) + 1vw);bottom:9svh}
   .word{width:88vw}.a-ecl{width:58vw}.call{top:53%}.call h2{font-size:clamp(1.9rem,8.6vw,4rem)}
   .a-halo{width:min(74vw,42svh);left:24vw;top:7svh}.portrait{width:min(60vw,37svh);left:10vw;top:10svh}.f-star{width:13vw;height:13vw;left:auto;right:7vw;top:43svh}.f-cloud{width:52vw;height:29vw;left:auto;right:-20vw;bottom:auto;top:9svh}
-  .ten{font-size:min(64vw,50svh);top:38%}.script{font-size:min(41vw,32svh);top:38%}.over .about{width:auto;right:var(--gut)}
+  .ten{font-size:min(50vw,34svh);top:23%}.ten span{margin-right:min(21vw,14svh)}.legend{--w:min(64vw,33svh);top:calc(47% - var(--w)*.625)}.over .about{width:auto;right:var(--gut)}
   .lg{width:84vw;top:42%}.logo .about{width:auto;right:var(--gut);bottom:14svh}.bars i{height:auto;width:62vw;max-height:70%}.staged .bars div:first-child i{display:none}
   html:not(.staged) .logo{padding-top:calc(48px + 20.2vw + 190px)}html:not(.staged) .logo .lg{top:calc(48px + 10.1vw)}html:not(.staged) .logo .about{top:calc(72px + 20.2vw)}
   .founder .about{left:var(--gut);top:auto;bottom:clamp(14px,3svh,40px);translate:none}.founder h2{font-size:clamp(2.2rem,10.4vw,5rem)}.founder .bio{font-size:1.05rem;line-height:1.36}.label{font-size:.95rem;margin-bottom:.7em}.also{margin-top:.2em}

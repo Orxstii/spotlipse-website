@@ -5,7 +5,6 @@ import '@fontsource/old-standard-tt/latin-400-italic.css';
 import '@fontsource/bowlby-one/latin-400.css';
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/inter-tight/wght-italic.css';
-import '@fontsource/pinyon-script/latin-400.css';
 import '../styles.css';
 import { dial, sun, cloud, star, sprig, scrap, tornEdge, ball, rng } from '../lib/art';
 import { wordmark } from '../lib/wordmark';
@@ -16,6 +15,8 @@ import filmPoster from '../../../media/myrea.jpg?url';
 import day from '../../../media/tirana-day.jpg?url';
 import night from '../../../media/tirana-night.jpg?url';
 import orestis from '../../../media/orestis-full.jpg?url';
+import icon from '../../../media/icon.jpg?url';
+import iconPhoto from '../../../media/icon-photo.jpg?url';
 import share from '../assets/share.jpg?url';
 
 const imgs = import.meta.glob('../../../media/myrea/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -212,7 +213,11 @@ const scraps = {
     </div>
     <section class="scene over" data-stop="icon">
       <div class="tape" aria-hidden="true">{tape.map(t => <i style={`left:${t.x}%;width:${t.w}em;height:${t.h}em;background:${t.c}`}></i>)}</div>
-      <h2 class="script">Icon</h2>
+      <h2 class="sr">Icon</h2>
+      <button class="print legend" type="button" data-set={JSON.stringify([{ full: icon, name: 'Icon', alt: 'Icon: a poster of Diego Maradona by Spotlipse' }])}>
+        <img src={iconPhoto} width="960" height="1200" alt="" loading="lazy" />
+        <img class="done" src={icon} width="960" height="1200" alt="Icon, a poster of Diego Maradona by Spotlipse: see it full size" loading="lazy" />
+      </button>
       <div class="about">
         <p>A poster for Maradona, made in Photoshop. That’s all a legend needs.</p>
         <p class="also"><a href="https://www.instagram.com/p/Dhh3iTtNoMK/">Watch it being made</a></p>
