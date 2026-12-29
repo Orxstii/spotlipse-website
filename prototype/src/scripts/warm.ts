@@ -50,7 +50,7 @@ export function effects(film: HTMLVideoElement): Step[] {
       return () => { clips.forEach(v => { v.removeAttribute('src'); v.load(); }); box.remove(); };
     },
     // the flying posters and Tirana
-    draw(() => each([...document.querySelectorAll<HTMLImageElement>('.loose img,.city img')], picture)
+    draw(() => each([...document.querySelectorAll<HTMLImageElement>('.loose img,.city img,.legend img')], picture)
       + cut + sample(DRAWN + TILT) + sample(DRAWN + TILT, part()) + sample(DRAWN + TILT + 'filter:url(#mbx3)') + '</div>' + blurs('mbd', ['', TILT]) + blurs('mby', [TILT, TILT + FADE])),
     // 2006 and the ending: the record, the blend under the hands, blurs on shrunk pieces, the fading logo
     draw(() => sample('border-radius:50%;background:radial-gradient(circle at 60% 30%,#e3b84c,#5c3d0a)')

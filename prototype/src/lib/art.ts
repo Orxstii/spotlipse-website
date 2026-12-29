@@ -170,3 +170,29 @@ export function sprig() {
   }
   return `<circle r="484" fill="#2c3a38" stroke="#e3d6bd" stroke-width="18"/><g fill="none" stroke="#e9dcc4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M-300 90Q-60 60 240 -60"/>${leaves}</g><g fill="#e9dcc4"><ellipse cx="60" cy="100" rx="34" ry="44" transform="rotate(-20 60 100)"/><ellipse cx="128" cy="84" rx="34" ry="44" transform="rotate(-20 128 84)"/></g>`;
 }
+
+/** A football: twelve ink pentagons and the seams between them, seen on a sphere of radius 500. */
+export function ball() {
+  type V = [number, number, number];
+  const g = (1 + Math.sqrt(5)) / 2, unit = (v: V): V => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const turn = ([x, y, z]: V): V => { const a = 0.42, b = 0.3, y1 = y * Math.cos(a) - z * Math.sin(a), z1 = y * Math.sin(a) + z * Math.cos(a); return [x * Math.cos(b) + z1 * Math.sin(b), y1, -x * Math.sin(b) + z1 * Math.cos(b)]; };
+  const pts: V[] = [];
+  for (const s of [-1, 1]) for (const t of [-g, g]) pts.push([0, s, t], [s, t, 0], [t, 0, s]);
+  const P = pts.map(p => turn(unit(p))), mix = (a: V, b: V, t: number) => unit([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+  const near = (a: V, b: V) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.1;
+  // points behind the ball are pushed out to its rim, so shapes that go round the edge end there
+  const xy = (v: V) => { const k = v[2] < 0 ? 1 / Math.hypot(v[0], v[1]) : 1; return [v[0] * k * 496, v[1] * k * 496] as const; };
+  let dark = '', seams = '';
+  P.forEach((p, i) => {
+    const ring = P.filter((q, j) => j !== i && near(p, q)).map(q => mix(p, q, 0.345));
+    const e1 = unit([ring[0][0] - p[0], ring[0][1] - p[1], ring[0][2] - p[2]]), e2: V = [p[1] * e1[2] - p[2] * e1[1], p[2] * e1[0] - p[0] * e1[2], p[0] * e1[1] - p[1] * e1[0]];
+    const at = (v: V) => { const d = [v[0] - p[0], v[1] - p[1], v[2] - p[2]]; return Math.atan2(d[0] * e2[0] + d[1] * e2[1] + d[2] * e2[2], d[0] * e1[0] + d[1] * e1[1] + d[2] * e1[2]); };
+    ring.sort((a, b) => at(a) - at(b));
+    const edge = ring.flatMap((a, k) => [0, 0.25, 0.5, 0.75].map(t => mix(a, ring[(k + 1) % 5], t)));
+    if (edge.some(v => v[2] > 0)) dark += toPath(edge.map(xy));
+    P.forEach((q, j) => { if (j > i && near(p, q)) { const l = [0.34, 0.45, 0.55, 0.66].map(t => mix(p, q, t)); if (l.every(v => v[2] > 0)) seams += 'M' + l.map(v => xy(v).map(f).join(' ')).join('L'); } });
+  });
+  let hatch = '';
+  for (let r = 300; r < 486; r += 15) { const w = (r - 280) / 200; hatch += `<path d="M${polar(r, 1.0 - w * 0.95).map(f).join(' ')}A${r} ${r} 0 0 1 ${polar(r, 1.0 + w * 0.95).map(f).join(' ')}" stroke-width="${f(2 + w * 4)}"/>`; }
+  return `<circle r="497" fill="#f6eeda" stroke="#1d1a16" stroke-width="6"/><path d="${dark}" fill="#1d1a16"/><path d="${seams}" fill="none" stroke="#1d1a16" stroke-width="9" stroke-linecap="round"/><g fill="none" stroke="#1d1a16" opacity=".5" stroke-linecap="round">${hatch}</g>`;
+}

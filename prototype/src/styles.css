@@ -168,7 +168,43 @@ html:not(.staged) .bar{position:absolute}
 .year img{width:min(21vw,42vh);height:auto}
 .album .about{position:absolute;left:calc(50% + var(--comp)*.03);top:14vh;width:calc(var(--comp)*.35);font-size:min(1em,2.6vh)}
 .a-rec{position:absolute;width:21vh;aspect-ratio:1;right:calc(50% - var(--comp)*.385);bottom:8vh}
-.rec{display:none}
+.rec{display:none}.r-ball,.r-ink{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;opacity:0}.r-ink{background:#0b0b0c}
+
+/* Maradona: Argentina's stripes, and a ball for the nought in 10 */
+.icon{background:#8fc4e8;color:#14284a}
+.bands{position:absolute;inset:0 -1vw;display:flex}
+.bands i{flex:1;margin:0 -1px;background:#8fc4e8 var(--grain,none);will-change:transform}.bands i:nth-child(even){background-color:#f8f3e6}
+.ten{position:absolute;left:50%;top:45%;translate:-50% -50%;display:flex;align-items:center;gap:.02em;font:400 min(40vw,66vh)/.8 var(--head)}
+.ten span{display:block;margin-right:min(29vw,51vh);will-change:transform}
+.a-zero{display:block;position:relative;width:.76em;aspect-ratio:1}.a-zero svg{position:absolute;inset:0;width:100%;height:100%}
+/* centred without translate, which GSAP can lose when it takes over y */
+.legend{--w:min(31vw,59vh);left:calc(50% - var(--w)/2);top:calc(49% - var(--w)*.625);width:var(--w);rotate:-2deg}
+.legend{aspect-ratio:4/5} /* on the frame, not the picture: the scene is measured before the picture loads */
+.legend img{height:100%;object-fit:cover}
+.legend .done{position:absolute;inset:0;padding:inherit;height:100%}
+.over{color:#14284a}
+.over .about{position:absolute;left:var(--gut);bottom:clamp(20px,4.5vh,48px);width:min(26vw,24em);padding:.8em 1.1em .3em;background:#f8f3e6 var(--grain,none);box-shadow:0 1px 2px rgb(20 40 74/.4),4px 10px 18px rgb(20 40 74/.25);rotate:-1.2deg}
+.tape{position:absolute;inset:0;pointer-events:none}.tape i{position:absolute;top:0;box-shadow:0 1px 2px rgb(20 40 74/.35)}
+
+/* the logo, drawn from circles */
+.logo{background:#f7f5ef;color:#0b0b0c}
+.lg{position:absolute;left:50%;top:46%;width:min(64vw,118vh);aspect-ratio:786/189;translate:-50% -50%}
+i.lg,.bars i{-webkit-mask:var(--logo) center/100% 100% no-repeat;mask:var(--logo) center/100% 100% no-repeat}
+.draw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.a-ring{position:absolute;left:28.12%;top:51.85%;width:14.4%;aspect-ratio:1;translate:-50% -50%}
+.guides{fill:none;stroke:#2f5bff;stroke-width:1}
+.lines{fill:none;stroke:#2f5bff;stroke-width:1.4}
+.logo .about{position:absolute;left:var(--gut);bottom:clamp(20px,5vh,54px);width:min(44vw,24em)}
+.wash,.washes,.bars{position:absolute;inset:0}
+.bars{display:flex;flex-direction:column}
+.bars div{flex:1;margin-top:-1px;display:grid;place-items:center;overflow:hidden;will-change:transform}
+.bars i{height:62%;aspect-ratio:786/189}
+html:not(.staged) :is(.icon,.guides,.lines,.washes,.tape){display:none}
+html:not(.staged) .over{min-height:min(100svh,900px);background:repeating-linear-gradient(90deg,#8fc4e8 0 14.3%,#f8f3e6 14.3% 28.6%)}
+html:not(.staged) .logo{min-height:0;padding-top:calc(24px + min(64vw,118vh)/4.16 + 170px)}
+html:not(.staged) .logo .lg{top:calc(48px + min(64vw,118vh)/8.3)}
+html:not(.staged) .logo .about{bottom:auto;top:calc(72px + min(64vw,118vh)/4.16);width:auto;right:var(--gut)}
+html:not(.staged) .bars{position:static}html:not(.staged) .bars div{height:92px;flex:none}
 
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 
@@ -207,7 +243,7 @@ html:not(.staged) .bar{position:absolute}
 @media (min-aspect-ratio:1/1) and (max-height:560px){.staged .word{top:36%}.staged .call{top:51%}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.staged .yume{z-index:8;background:none}.staged .album{z-index:6}.staged .end{z-index:11}.staged .founder{z-index:13;background:none}.staged .founder>.paper{display:none}.staged .a-halo{background:none}.staged .last{z-index:15;position:absolute;inset:0;min-height:0;background:none}
+.staged .yume{z-index:8;background:none}.staged .album{z-index:6}.staged .end{z-index:11}.staged .founder{z-index:13;background:none}.staged .icon{z-index:10;background:none}.staged .over{z-index:13;background:none}.staged .logo{z-index:14}.staged .a-zero svg{display:none}.staged .founder>.paper{display:none}.staged .a-halo{background:none}.staged .last{z-index:15;position:absolute;inset:0;min-height:0;background:none}
 .staged .end{overflow:visible}
 :is(.sky,.founder) .piece{filter:none}:is(.sky,.founder) .piece use{filter:var(--lift)}
 .staged .rec,.staged .e-sun{position:absolute;left:0;top:0;display:block;will-change:transform}
@@ -258,6 +294,9 @@ html:not(.staged) .album{display:flex;flex-direction:column}html:not(.staged) .a
   .album .about{left:calc(var(--gut) + 3vw);right:auto;bottom:auto;top:62svh;width:min(48vw,17em);font-size:1.05rem}.a-rec{width:34vw;right:calc(var(--gut) + 1vw);bottom:9svh}
   .word{width:38vw}.a-ecl{width:58vw}.call{top:53%}.links{flex-direction:column;align-items:center}.call h2{font-size:clamp(1.9rem,8.6vw,4rem)}
   .a-halo{width:min(74vw,42svh);left:24vw;top:7svh}.portrait{width:min(60vw,37svh);left:10vw;top:10svh}.f-star{width:13vw;height:13vw;left:auto;right:7vw;top:43svh}.f-cloud{width:52vw;height:29vw;left:auto;right:-20vw;bottom:auto;top:9svh}
+  .ten{font-size:min(50vw,34svh);top:23%}.ten span{margin-right:min(21vw,14svh)}.legend{--w:min(64vw,33svh);top:calc(47% - var(--w)*.625)}.over .about{width:auto;right:var(--gut)}
+  .lg{width:84vw;top:42%}.logo .about{width:auto;right:var(--gut);bottom:14svh}.bars i{height:auto;width:62vw;max-height:70%}.staged .bars div:first-child i{display:none}
+  html:not(.staged) .logo{padding-top:calc(48px + 20.2vw + 190px)}html:not(.staged) .logo .lg{top:calc(48px + 10.1vw)}html:not(.staged) .logo .about{top:calc(72px + 20.2vw)}
   .founder .about{left:var(--gut);top:auto;bottom:clamp(14px,3svh,40px);translate:none}.founder h2{font-size:clamp(2.2rem,10.4vw,5rem)}.founder .bio{font-size:1.05rem;line-height:1.36}.label{font-size:.95rem;margin-bottom:.7em}.also{margin-top:.2em}
   .e1{width:80vw;height:44vw;left:-26vw}.e2{width:64vw;height:36vw;right:-18vw}.e3{display:none}.e4{width:13vw;height:13vw;left:8vw;top:17svh}.e5{width:11vw;height:11vw;right:8vw;top:20svh}
   .a-high,.a-low{width:44vw}.a-high{left:1vw;top:38svh}.a-low{left:-2vw;top:86svh}
